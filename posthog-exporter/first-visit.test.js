@@ -13,7 +13,14 @@ test('first-session counts deduplicate within app and preserve absent denominato
   }, 1800000000);
   assert.deepEqual(data.get('Virtue'), {sharedDropped: 1, otherDropped: 1, firstVisitActivationPercent: 25, shareNewVisitors7d: 2, sharedActivated: 1, sharedPending: 1, otherActivated: 0, otherPending: 2});
   assert.deepEqual(data.get('policycock'), {sharedDropped: 0, otherDropped: 0, firstVisitActivationPercent: 0, shareNewVisitors7d: 0, sharedActivated: 0, sharedPending: 0, otherActivated: 0, otherPending: 1});
-  assert.equal((await firstVisitMetrics(async () => [], 1800000000)).size, 0);
+  const empty = await firstVisitMetrics(async () => [], 1800000000);
+  assert.deepEqual([...empty.keys()].sort(), ['Virtue', 'korea', 'policycock']);
+  for (const counts of empty.values()) {
+    assert.equal(counts.shareNewVisitors7d, 0);
+    assert.equal(counts.otherPending, 0);
+    assert.equal(counts.firstVisitActivationPercent, undefined);
+  }
+  await assert.rejects(firstVisitMetrics(async () => { throw Error('offline'); }, 1800000000));
   await assert.rejects(firstVisitMetrics(async () => [['virtue', 4, 3, 3, 0, 0, 0]], 1800000000));
 });
 

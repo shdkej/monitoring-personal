@@ -27,7 +27,7 @@
       "id": 2,
       "type": "volkovlabs-echarts-panel",
       "title": "유입 채널별 세션 추이",
-      "description": "위 그래프는 선택한 앱의 GA4 날짜별 채널 세션입니다. 아래는 최근 완료 7일의 앱별 전체·채널별 세션과 Instagram(IG) 유입 세션·첫 유입 신규 사용자입니다. IG 유입은 채널 집계에 포함될 수 있습니다. 하단 계정 조회·도달은 앱 필터와 독립적인 Instagram 계정 지표입니다. —는 집계값 없음을 뜻합니다. Threads는 @minimal_collector·@_archivenoh의 원천 일간 경계 기준 최근 완료 7일 공식 계정 인사이트를 표시합니다. views는 공식 API의 프로필 조회 정의이며 게시물별 누적 조회 합이나 웹사이트 유입이 아닙니다. 좋아요·답글·재게시·인용은 각각 별도 지표입니다. 계정 연결 전에는 0으로 채우지 않습니다. 매시간 수집, 마지막 정상 관측 3시간 이후 숨김. 모바일에서는 채널별 세부 합계를 생략하고 앱 전체·Instagram 유입 요약을 유지합니다.",
+      "description": "국산 어디있어는 GA4 속성이 없어 PostHog로 측정한 최근 7일의 첫 방문 브라우저를 공유 링크와 그 외 유입으로 나눠 표시합니다. 위 그래프는 선택한 앱의 GA4 날짜별 채널 세션입니다. 아래는 최근 완료 7일의 앱별 전체·채널별 세션과 Instagram(IG) 유입 세션·첫 유입 신규 사용자입니다. IG 유입은 채널 집계에 포함될 수 있습니다. 하단 계정 조회·도달은 앱 필터와 독립적인 Instagram 계정 지표입니다. —는 집계값 없음을 뜻합니다. Threads는 @minimal_collector·@_archivenoh의 원천 일간 경계 기준 최근 완료 7일 공식 계정 인사이트를 표시합니다. views는 공식 API의 프로필 조회 정의이며 게시물별 누적 조회 합이나 웹사이트 유입이 아닙니다. 좋아요·답글·재게시·인용은 각각 별도 지표입니다. 계정 연결 전에는 0으로 채우지 않습니다. 매시간 수집, 마지막 정상 관측 3시간 이후 숨김. 모바일에서는 채널별 세부 합계를 생략하고 앱 전체·Instagram 유입 요약을 유지합니다.",
       "datasource": {
         "type": "mixed",
         "uid": "-- Mixed --"
@@ -266,6 +266,18 @@
             "type": "blackcowmoo-googleanalytics-datasource",
             "uid": "ga4"
           }
+        },
+        {
+          "refId": "P",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (scope, metric) (posthog_app_first_visits{scope=\"korea\",scope=~\"${app:regex}\",metric=~\"sharedActivated|sharedPending|otherActivated|otherPending\"})",
+          "legendFormat": "{{scope}} · {{metric}}",
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -279,7 +291,7 @@
         "overrides": []
       },
       "options": {
-        "getOption": "const properties = {A: 'blog', B: 'afzma', J: 'policycock', K: 'Virtue', N: 'miniapp-image-tools', O: 'Infinity'};\nconst appColors = {\"blog\": \"#73BF69\", \"afzma\": \"#FF9830\", \"policycock\": \"#5794F2\", \"Virtue\": \"#B39DDB\", \"miniapp-image-tools\": \"#F2CC0C\", \"Infinity\": \"#56C8C8\"};\nconst channelMarks = {\n  'Direct': ['solid', 'circle'], 'Organic Search': ['dashed', 'diamond'],\n  'Referral': ['dotted', 'triangle'], 'Organic Social': ['solid', 'rect'],\n  'Unassigned': ['dashed', 'pin'], 'Paid Search': ['dotted', 'diamond'],\n  'Email': ['dashed', 'triangle'], 'Cross-network': ['solid', 'diamond']\n};\nconst filter = new RegExp('^(?:' + context.grafana.replaceVariables('${app:regex}') + ')$');\nconst apps = [...new Set(Object.values(properties))].filter(name => filter.test(name));\nconst summaries = new Map(apps.map(name => [name, {channels: new Map()}]));\nconst accounts = new Map();\nconst threads = new Map(['minimal_collector', '_archivenoh'].map(account => [account, {}]));\nconst lines = [];\nfor (const frame of context.panel.data.series) {\n  const app = properties[frame.refId];\n  const time = frame.fields.find(f => f.type === 'time');\n  for (const field of frame.fields.filter(f => f.type === 'number')) {\n    if (app) {\n      if (!summaries.has(app) || !time) continue;\n      const channel = (field.config?.displayName || frame.name || '').split('|')[0];\n      const data = Array.from(time.values, (t, i) => [Number(t), field.values[i]]);\n      const [type, symbol] = channelMarks[channel] || ['dotted', 'circle'];\n      if (data.length) lines.push({name: app + ' · ' + channel, type: 'line', data, symbol, symbolSize: 5, lineStyle: {type, color: appColors[app]}, itemStyle: {color: appColors[app]}});\n      continue;\n    }\n    const value = field.values[field.values.length - 1];\n    if (!Number.isFinite(value)) continue;\n    const {scope, channel, account} = field.labels || {};\n    const row = summaries.get(scope);\n    if (row) {\n      if (frame.refId === 'C') row.total = value;\n      if (frame.refId === 'D') row.channels.set(channel, value);\n      if (frame.refId === 'E') row.sessions = value;\n      if (frame.refId === 'F') row.users = value;\n    }\n    if (threads.has(account)) {\n      if (frame.refId === 'L') threads.get(account)[field.labels.metric] = value;\n      if (frame.refId === 'M') threads.get(account).state = value;\n    }\n    if (account && ['G', 'H', 'I'].includes(frame.refId)) {\n      if (!accounts.has(account)) accounts.set(account, {});\n      accounts.get(account)[frame.refId] = value;\n    }\n  }\n}\n\nconst height = context.panel.chart.getHeight();\nfunction layout(width) {\nconst compact = width < 600;\nconst columns = Math.max(1, Math.min(apps.length, width < 1000 ? 2 : 4));\nconst rows = Math.ceil(apps.length / columns);\nconst fmt = value => Number.isFinite(value) ? value.toLocaleString('ko-KR') : '—';\nconst titles = [];\nfunction heading(text, left, top, subtext = '', color) {\n  titles.push({text, left, top, subtext, itemGap: 4, textStyle: {fontSize: 13, color},\n    subtextStyle: {fontSize: 12, lineHeight: 18}});\n}\nconst channelNames = [...new Set([...summaries.values()].flatMap(row => [...row.channels.keys()]))];\nconst maxChannels = Math.max(1, ...[...summaries.values()].map(row => row.channels.size));\nconst rowHeight = compact ? 82 : 70 + maxChannels * 18;\nconst threadColumns = width >= 600 ? 2 : 1;\nconst threadHeight = 30 + Math.ceil(threads.size / threadColumns) * 96;\nconst accountHeight = 32 + Math.max(1, accounts.size) * (compact ? 62 : 20);\nconst summaryY = Math.max(135, height - (rows * rowHeight + accountHeight + threadHeight + 48));\nheading('GA4 · 일별 채널 세션', 4, 0);\nif (!lines.length) heading('일별 세션 데이터 없음', 'center', 60);\nheading('최근 완료 7일 · 앱별 유입', 4, summaryY);\napps.forEach((name, i) => {\n  const row = summaries.get(name);\n  const channels = channelNames.filter(c => row.channels.has(c))\n    .map(c => c + '  ' + fmt(row.channels.get(c)));\n  const total = '전체 ' + fmt(row.total) + '세션';\n  heading(compact ? name : name + ' · ' + total, (100 * (i % columns) / columns) + '%',\n    summaryY + 26 + Math.floor(i / columns) * rowHeight,\n    [...(compact ? [total] : channels), 'IG 유입 ' + fmt(row.sessions) + '세션', 'IG 첫 유입 신규 ' + fmt(row.users) + '명'].join('\\n'), appColors[name]);\n});\nif (!apps.length) heading('선택한 앱의 GA4 속성 없음', 4, summaryY + 23);\nconst accountY = summaryY + 32 + Math.max(rows * rowHeight, 26);\nconst accountLines = [...accounts].map(([name, data]) => '@' + name + (compact ? '\\n조회 ' : ' · 조회 ') + fmt(data.G) + '회 · 도달 ' + fmt(data.H) + '계정' +\n  (data.I === undefined ? '' : (compact ? '\\n조회한 사람 ' : ' · 조회한 사람 ') + fmt(data.I) + '명'));\nheading('Instagram 계정 · 최근 완료 7일', 4, accountY, accountLines.join('\\n') || '데이터 없음');\nconst threadsY = accountY + accountHeight;\nheading('Threads · 조회와 반응 · 최근 완료 7일', 4, threadsY);\n[...threads].forEach(([account, data], i) => {\n  const summary = data.state === 2 ? [\n    '프로필 조회 ' + fmt(data.views) + '회',\n    '좋아요 ' + fmt(data.likes) + ' · 답글 ' + fmt(data.replies),\n    '재게시 ' + fmt(data.reposts) + ' · 인용 ' + fmt(data.quotes),\n  ].join('\\n') : data.state === 1 ? '인증·수집 확인 필요\\n조회·반응 미수집' : 'Threads 인사이트 연결 필요\\n조회·반응 미수집';\n  heading('@' + account, (100 * (i % threadColumns) / threadColumns) + '%',\n    threadsY + 28 + Math.floor(i / threadColumns) * 96, summary);\n});\n\nreturn {title: titles, grid: {left: 12, right: 18, top: 60, height: Math.max(48, summaryY - 72), containLabel: true}};\n}\nreturn {\n  baseOption: {\n    backgroundColor: 'transparent',\n    tooltip: {trigger: 'axis', renderMode: 'richText'},\n    legend: {type: 'scroll', top: 25, left: 5, right: 12, data: lines.map(line => line.name)},\n    xAxis: {type: 'time', show: !!lines.length, axisLabel: {formatter: '{MM}/{dd}'}},\n    yAxis: {type: 'value', show: !!lines.length, minInterval: 1}, series: lines\n  },\n  media: [\n    {query: {maxWidth: 599}, option: layout(340)},\n    {query: {minWidth: 600, maxWidth: 999}, option: layout(800)},\n    {query: {minWidth: 1000}, option: layout(1400)}\n  ]\n};",
+        "getOption": "const properties = {A: 'blog', B: 'afzma', J: 'policycock', K: 'Virtue', N: 'miniapp-image-tools', O: 'Infinity'};\nconst appColors = {\"blog\": \"#73BF69\", \"afzma\": \"#FF9830\", \"policycock\": \"#5794F2\", \"Virtue\": \"#B39DDB\", \"miniapp-image-tools\": \"#F2CC0C\", \"Infinity\": \"#56C8C8\", \"korea\": \"#E0707A\"};\nconst channelMarks = {\n  'Direct': ['solid', 'circle'], 'Organic Search': ['dashed', 'diamond'],\n  'Referral': ['dotted', 'triangle'], 'Organic Social': ['solid', 'rect'],\n  'Unassigned': ['dashed', 'pin'], 'Paid Search': ['dotted', 'diamond'],\n  'Email': ['dashed', 'triangle'], 'Cross-network': ['solid', 'diamond']\n};\nconst filter = new RegExp('^(?:' + context.grafana.replaceVariables('${app:regex}') + ')$');\nconst apps = [...Object.values(properties), 'korea'].filter(name => filter.test(name));\nconst firstVisits = new Map();\nconst summaries = new Map(apps.map(name => [name, {channels: new Map()}]));\nconst accounts = new Map();\nconst threads = new Map(['minimal_collector', '_archivenoh'].map(account => [account, {}]));\nconst lines = [];\nfor (const frame of context.panel.data.series) {\n  const app = properties[frame.refId];\n  const time = frame.fields.find(f => f.type === 'time');\n  for (const field of frame.fields.filter(f => f.type === 'number')) {\n    if (app) {\n      if (!summaries.has(app) || !time) continue;\n      const channel = (field.config?.displayName || frame.name || '').split('|')[0];\n      const data = Array.from(time.values, (t, i) => [Number(t), field.values[i]]);\n      const [type, symbol] = channelMarks[channel] || ['dotted', 'circle'];\n      if (data.length) lines.push({name: app + ' · ' + channel, type: 'line', data, symbol, symbolSize: 5, lineStyle: {type, color: appColors[app]}, itemStyle: {color: appColors[app]}});\n      continue;\n    }\n    const value = field.values[field.values.length - 1];\n    if (!Number.isFinite(value)) continue;\n    const {scope, channel, account} = field.labels || {};\n    if (frame.refId === 'P' && scope === 'korea') firstVisits.set(field.labels.metric, value);\n    const row = summaries.get(scope);\n    if (row) {\n      if (frame.refId === 'C') row.total = value;\n      if (frame.refId === 'D') row.channels.set(channel, value);\n      if (frame.refId === 'E') row.sessions = value;\n      if (frame.refId === 'F') row.users = value;\n    }\n    if (threads.has(account)) {\n      if (frame.refId === 'L') threads.get(account)[field.labels.metric] = value;\n      if (frame.refId === 'M') threads.get(account).state = value;\n    }\n    if (account && ['G', 'H', 'I'].includes(frame.refId)) {\n      if (!accounts.has(account)) accounts.set(account, {});\n      accounts.get(account)[frame.refId] = value;\n    }\n  }\n}\n\nconst height = context.panel.chart.getHeight();\nfunction layout(width) {\nconst compact = width < 600;\nconst columns = Math.max(1, Math.min(apps.length, width < 1000 ? 2 : 4));\nconst rows = Math.ceil(apps.length / columns);\nconst fmt = value => Number.isFinite(value) ? value.toLocaleString('ko-KR') : '—';\nconst titles = [];\nfunction heading(text, left, top, subtext = '', color) {\n  titles.push({text, left, top, subtext, itemGap: 4, textStyle: {fontSize: 13, color},\n    subtextStyle: {fontSize: 12, lineHeight: 18}});\n}\nconst channelNames = [...new Set([...summaries.values()].flatMap(row => [...row.channels.keys()]))];\nconst maxChannels = Math.max(1, ...[...summaries.values()].map(row => row.channels.size));\nconst rowHeight = compact ? 82 : 70 + maxChannels * 18;\nconst threadColumns = width >= 600 ? 2 : 1;\nconst threadHeight = 30 + Math.ceil(threads.size / threadColumns) * 96;\nconst accountHeight = 32 + Math.max(1, accounts.size) * (compact ? 62 : 20);\nconst summaryY = Math.max(135, height - (rows * rowHeight + accountHeight + threadHeight + 48));\nheading('GA4 · 일별 채널 세션', 4, 0);\nif (!lines.length) heading(apps.length === 1 && apps[0] === 'korea' ? '국산 어디있어 · GA4 미연결' : '일별 세션 데이터 없음', 'center', 60);\nheading('앱별 유입 · 7일', 4, summaryY);\napps.forEach((name, i) => {\n  const left = (100 * (i % columns) / columns) + '%';\n  const top = summaryY + 26 + Math.floor(i / columns) * rowHeight;\n  if (name === 'korea') {\n    const shared = firstVisits.get('sharedActivated') + firstVisits.get('sharedPending');\n    const other = firstVisits.get('otherActivated') + firstVisits.get('otherPending');\n    const detail = Number.isFinite(shared + other)\n      ? '첫 방문 ' + fmt(shared + other) + '건\\n공유 링크 ' + fmt(shared) + ' · 그 외 ' + fmt(other)\n      : '첫 방문 집계 대기 중';\n    heading('국산 어디있어 · PostHog', left, top, detail, appColors[name]);\n    return;\n  }\n  const row = summaries.get(name);\n  const channels = channelNames.filter(c => row.channels.has(c))\n    .map(c => c + '  ' + fmt(row.channels.get(c)));\n  const total = '전체 ' + fmt(row.total) + '세션';\n  heading(compact ? name : name + ' · ' + total, left, top,\n    [...(compact ? [total] : channels), 'IG 유입 ' + fmt(row.sessions) + '세션', 'IG 첫 유입 신규 ' + fmt(row.users) + '명'].join('\\n'), appColors[name]);\n});\nif (!apps.length) heading('선택한 앱의 GA4 속성 없음', 4, summaryY + 23);\nconst accountY = summaryY + 32 + Math.max(rows * rowHeight, 26);\nconst accountLines = [...accounts].map(([name, data]) => '@' + name + (compact ? '\\n조회 ' : ' · 조회 ') + fmt(data.G) + '회 · 도달 ' + fmt(data.H) + '계정' +\n  (data.I === undefined ? '' : (compact ? '\\n조회한 사람 ' : ' · 조회한 사람 ') + fmt(data.I) + '명'));\nheading('Instagram 계정 · 최근 완료 7일', 4, accountY, accountLines.join('\\n') || '데이터 없음');\nconst threadsY = accountY + accountHeight;\nheading('Threads · 조회와 반응 · 최근 완료 7일', 4, threadsY);\n[...threads].forEach(([account, data], i) => {\n  const summary = data.state === 2 ? [\n    '프로필 조회 ' + fmt(data.views) + '회',\n    '좋아요 ' + fmt(data.likes) + ' · 답글 ' + fmt(data.replies),\n    '재게시 ' + fmt(data.reposts) + ' · 인용 ' + fmt(data.quotes),\n  ].join('\\n') : data.state === 1 ? '인증·수집 확인 필요\\n조회·반응 미수집' : 'Threads 인사이트 연결 필요\\n조회·반응 미수집';\n  heading('@' + account, (100 * (i % threadColumns) / threadColumns) + '%',\n    threadsY + 28 + Math.floor(i / threadColumns) * 96, summary);\n});\n\nreturn {title: titles, grid: {left: 12, right: 18, top: 60, height: Math.max(48, summaryY - 72), containLabel: true}};\n}\nreturn {\n  baseOption: {\n    backgroundColor: 'transparent',\n    tooltip: {trigger: 'axis', renderMode: 'richText'},\n    legend: {type: 'scroll', top: 25, left: 5, right: 12, data: lines.map(line => line.name)},\n    xAxis: {type: 'time', show: !!lines.length, axisLabel: {formatter: '{MM}/{dd}'}},\n    yAxis: {type: 'value', show: !!lines.length, minInterval: 1}, series: lines\n  },\n  media: [\n    {query: {maxWidth: 599}, option: layout(340)},\n    {query: {minWidth: 600, maxWidth: 999}, option: layout(800)},\n    {query: {minWidth: 1000}, option: layout(1400)}\n  ]\n};",
         "renderer": "svg"
       }
     },
@@ -287,7 +299,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "신규 사용자",
-      "description": "GA4 속성 기준 지난 7일. Space가 매일 10:15 KST에 갱신합니다. 관측 후 30시간이 지나거나 해당 앱 수집에 실패하면 선이 끊깁니다.",
+      "description": "GA4 연결 앱은 최근 완료 7일의 신규 사용자 수입니다. 국산 어디있어는 PostHog에서 최근 7일간 분석에 동의하고 처음 방문한 브라우저 수를 표시합니다. 선은 각 수집 시점의 7일 합계입니다.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -307,6 +319,17 @@
           },
           "editorMode": "code",
           "expr": "max by (scope) (ga4_app_rolling7d_count{scope=~\"${app:regex}\",metric=\"newUsers\"})",
+          "legendFormat": "{{scope}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (scope) (max by (scope, metric) (posthog_app_first_visits{scope=\"korea\",scope=~\"${app:regex}\",metric=~\"sharedActivated|sharedPending|otherActivated|otherPending\"}))",
           "legendFormat": "{{scope}}",
           "range": true
         }
@@ -367,6 +390,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어 · 첫 방문 브라우저"
               }
             ]
           },
@@ -558,6 +585,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어"
               }
             ]
           },
@@ -669,7 +700,7 @@
       "id": 4,
       "type": "timeseries",
       "title": "7일 재방문율",
-      "description": "PostHog 앱별 이동 집계. 합성 이벤트를 제외합니다. 직전 7일에 페이지를 본 고유 사용자와 그 전 7일의 고유 사용자를 비교합니다. 두 기간 모두 방문한 수를 앞 기간의 활성 사용자 수로 나눕니다. 분모가 0이면 빈 값입니다.",
+      "description": "PostHog 앱별 이동 집계. 합성 이벤트를 제외합니다. 직전 7일에 페이지를 본 고유 사용자와 그 전 7일의 고유 사용자를 비교합니다. 두 기간 모두 방문한 수를 앞 기간의 활성 사용자 수로 나눕니다. 분모가 0이면 빈 값입니다. 국산 어디있어의 이전 7일 방문자가 없으면 범례에 그 이유가 표시됩니다.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -691,6 +722,18 @@
           "expr": "max by (scope) (posthog_app_health{scope=~\"${app:regex}\",metric=\"retentionPercent\"})",
           "legendFormat": "{{scope}}",
           "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(max by (scope) (posthog_app_health{scope=\"korea\",scope=~\"${app:regex}\",metric=\"churned7d\"}) unless on (scope) max by (scope) (posthog_app_health{scope=\"korea\",scope=~\"${app:regex}\",metric=\"retentionPercent\"})) * NaN",
+          "legendFormat": "국산 어디있어 · 이전 7일 방문자 없음",
+          "range": false,
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -749,6 +792,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어"
               }
             ]
           },
@@ -838,6 +885,29 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#9CA3AF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "국산 어디있어 · 이전 7일 방문자 없음"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": true,
+                  "viz": true
                 }
               }
             ]
@@ -980,6 +1050,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어"
               }
             ]
           },
@@ -1171,6 +1245,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어"
               }
             ]
           },
@@ -1359,6 +1437,10 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "국산 어디있어"
               }
             ]
           },
@@ -1488,8 +1570,8 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values({__name__=~\"ga4_app_rolling7d_count|posthog_app_calendar_count\",scope!~\"purple-place-bb6ce|shdkej[.]com\"}, scope)",
-        "query": "label_values({__name__=~\"ga4_app_rolling7d_count|posthog_app_calendar_count\",scope!~\"purple-place-bb6ce|shdkej[.]com\"}, scope)",
+        "definition": "query_result(label_replace(label_join(group by (scope) (present_over_time({__name__=~\"ga4_app_rolling7d_count|posthog_app_calendar_count\",scope!~\"purple-place-bb6ce|shdkej[.]com\",metric=\"sessions\"}[$__range])), \"app_name\", \"\", \"scope\"), \"app_name\", \"국산 어디있어\", \"scope\", \"korea\"))",
+        "query": "query_result(label_replace(label_join(group by (scope) (present_over_time({__name__=~\"ga4_app_rolling7d_count|posthog_app_calendar_count\",scope!~\"purple-place-bb6ce|shdkej[.]com\",metric=\"sessions\"}[$__range])), \"app_name\", \"\", \"scope\"), \"app_name\", \"국산 어디있어\", \"scope\", \"korea\"))",
         "multi": true,
         "includeAll": true,
         "current": {
@@ -1499,8 +1581,9 @@
         },
         "options": [],
         "sort": 1,
-        "refresh": 1,
-        "description": "GA4·PostHog·고객 문의의 앱별 지표에 적용합니다."
+        "refresh": 2,
+        "description": "GA4·PostHog·고객 문의의 앱별 지표에 적용합니다.",
+        "regex": "/app_name=\"(?<text>[^\"]+)\",\\s*scope=\"(?<value>[^\"]+)\"/"
       }
     ]
   },

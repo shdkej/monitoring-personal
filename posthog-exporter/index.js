@@ -134,12 +134,6 @@ new client.Gauge({
     for (const [scope, metrics] of snapshot.metrics) {
       for (const [metric, n] of Object.entries(metrics)) this.set({scope, metric}, n);
     }
-    for (const scope of ['policycock', 'Virtue']) {
-      if (snapshot.metrics.has(scope)) continue;
-      for (const metric of ['shareNewVisitors7d', 'sharedActivated', 'sharedPending', 'otherActivated', 'otherPending', 'sharedDropped', 'otherDropped']) {
-        this.set({scope, metric}, 0);
-      }
-    }
   },
 });
 

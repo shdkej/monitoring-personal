@@ -31,9 +31,9 @@ function checkFields(board, ids, expected, suffix = '') {
   }
 }
 
-function chart(id, series) {
+function chart(id, series, selectedApps = '.*') {
   const context = {
-    grafana: {replaceVariables: () => '.*'},
+    grafana: {replaceVariables: () => selectedApps},
     panel: {data: {series}, chart: {getHeight: () => 820}},
   };
   return vm.runInNewContext('(function(){' + panel(customer, id).options.getOption + '})()', {context});
@@ -73,4 +73,20 @@ test('GA4 channel lines use app colors and retain independent channel marks', ()
     assert.notEqual(direct.symbol, search.symbol);
   }
   for (const title of chart(5, []).title) assert.equal(title.textStyle.color, colors[title.id]);
+});
+
+test('Korea acquisition keeps observed zeros, missing samples and app filters distinct', () => {
+  const fields = Object.entries({sharedActivated: 0, sharedPending: 0, otherActivated: 1, otherPending: 1})
+    .map(([metric, value]) => ({type: 'number', labels: {scope: 'korea', metric}, values: [value]}));
+  function koreaCards(selected, fields) {
+    return chart(2, [{refId: 'P', fields}], selected).media.map(({option}) =>
+      option.title.find(title => title.text === '국산 어디있어 · PostHog'));
+  }
+  for (const selected of ['.*', 'korea', '(korea|Virtue)']) {
+    for (const card of koreaCards(selected, fields)) {
+      assert.equal(card.subtext, '첫 방문 2건\n공유 링크 0 · 그 외 2');
+    }
+  }
+  assert.ok(koreaCards('Virtue', fields).every(card => !card));
+  assert.ok(koreaCards('korea', fields.slice(1)).every(card => card.subtext.includes('집계 대기')));
 });

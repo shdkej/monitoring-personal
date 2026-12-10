@@ -35,6 +35,14 @@ async function firstVisitMetrics(hogql, end) {
       sharedDropped, otherDropped, sharedActivated, sharedPending: referrals - sharedActivated, otherActivated: activated - sharedActivated,
       otherPending: visits - referrals - (activated - sharedActivated)});
   }
+  // A successful query can have no rows for a measured app. Counts are zero
+  // in that case, while the activation rate still has no denominator.
+  for (const scope of Object.values(scopes)) {
+    if (!metrics.has(scope)) metrics.set(scope, {
+      shareNewVisitors7d: 0, sharedDropped: 0, otherDropped: 0,
+      sharedActivated: 0, sharedPending: 0, otherActivated: 0, otherPending: 0,
+    });
+  }
   return metrics;
 }
 
