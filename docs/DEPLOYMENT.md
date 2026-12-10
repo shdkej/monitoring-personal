@@ -163,7 +163,7 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
   조회합니다. Lambda 수집 대상은 `Invocations`·`Errors`·`Throttles`의 합계입니다.
 - `k8s/yace-s3/`는 Argo CD가 배포하는 S3 전용 YACE의 정본입니다. 기존 YACE와 같은 AWS
   Secret으로 일반 버킷의 `BucketName, StorageType` 차원을 태그 없이 조회합니다. 전용 Pod는
-  시작할 때 바로 조회하고 이후 6시간마다 AWS를 조회합니다. 재시작 시 첫 조회가 다시 발생합니다.
+  시작할 때 바로 조회하고 이후 12시간마다 AWS를 조회합니다. 재시작 시 첫 조회가 다시 발생합니다.
 - 저장량·객체 수는 AWS 일간 지표입니다. period 86400, length 259200으로 최근 3일의 최신 값을
   요청하며 원래 CloudWatch timestamp를 Prometheus sample timestamp로 붙이지 않습니다.
   오래된 일간 sample의 수집 거부를 피하기 위한 설정이며 실시간 저장량이라는 뜻은 아닙니다.

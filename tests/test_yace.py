@@ -28,10 +28,10 @@ class YaceCollectionTest(unittest.TestCase):
                          {name: ["Sum"] for name in ["Invocations", "Errors", "Throttles"]})
         self.assertEqual(set(config), {"apiVersion", "discovery"})
 
-    def test_dedicated_endpoint_scrapes_only_seoul_s3_every_six_hours(self):
+    def test_dedicated_endpoint_scrapes_only_seoul_s3_every_twelve_hours(self):
         pod = self.resources["Deployment", "yace-s3"]["spec"]["template"]
         container, = pod["spec"]["containers"]
-        self.assertIn("--scraping-interval=21600", container["args"])
+        self.assertIn("--scraping-interval=43200", container["args"])
         volume, = pod["spec"]["volumes"]
         config = yaml.safe_load(self.resources["ConfigMap", volume["configMap"]["name"]]["data"]["config.yml"])
         self.assertEqual(set(config), {"apiVersion", "customNamespace"})

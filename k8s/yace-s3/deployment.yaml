@@ -27,7 +27,7 @@ spec:
           image: quay.io/prometheuscommunity/yet-another-cloudwatch-exporter:v0.63.0
           args:
             - --config.file=/config/config.yml
-            - --scraping-interval=21600
+            - --scraping-interval=43200
           env:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
