@@ -11,7 +11,7 @@ const colors = {
   Infinity: '#56C8C8', 'miniapp-image-tools': '#F2CC0C', korea: '#E0707A',
 };
 const scoped = {...colors, 'shdkej.com': colors.blog, '앱 미지정': '#9CA3AF'};
-const pmf = {'모두의정책': colors.policycock, Virtue: colors.Virtue, '국산 어디있어': colors.korea};
+const pmf = {policycock: colors.policycock, virtue: colors.Virtue, korea: colors.korea};
 
 function panel(board, id) {
   return board.panels.find(item => item.id === id);
@@ -75,12 +75,34 @@ test('GA4 channel lines use app colors and retain independent channel marks', ()
   for (const title of chart(5, []).baseOption.title) assert.equal(title.textStyle.color, colors[title.id]);
 });
 
+test('Overview exposes the same Korea first visits as Layer 2 and links to the selected app', () => {
+  const summary = panel(overview, 2);
+  const detail = panel(customer, 1);
+  for (const [index, target] of detail.targets.entries()) {
+    assert.equal(summary.targets[index].expr, target.expr.replace('scope=~"${app:regex}",', ''));
+    assert.equal(summary.targets[index].instant, true);
+  }
+  const shortcut = overview.links.find(link => link.title === 'korea');
+  assert.match(shortcut.url, /^\/d\/layer-customer\/[^?]+\?var-app=korea$/);
+  const entry = summary.fieldConfig.overrides.find(o => o.matcher.options === 'korea');
+  assert.equal(entry.properties.find(p => p.id === 'links').value[0].url, shortcut.url);
+  for (const id of [3, 4, 5, 7]) {
+    const table = panel(business, id);
+    assert.equal(table.targets[0].columns.find(c => c.text === '앱').selector, 'service');
+    const props = table.fieldConfig.overrides.find(o => o.matcher.options === '앱').properties;
+    const mapping = props.find(p => p.id === 'mappings').value[0].options;
+    assert.equal(mapping.korea.text, 'korea');
+    assert.equal(mapping.policycock.text, '모두의정책');
+    assert.equal(mapping.virtue.text, 'Virtue');
+  }
+});
+
 test('Korea acquisition keeps observed zeros, missing samples and app filters distinct', () => {
   const fields = Object.entries({sharedActivated: 0, sharedPending: 0, otherActivated: 1, otherPending: 1})
     .map(([metric, value]) => ({type: 'number', labels: {scope: 'korea', metric}, values: [value]}));
   function koreaCards(selected, fields) {
     return chart(2, [{refId: 'P', fields}], selected).media.map(({option}) =>
-      option.title.find(title => title.text === '국산 어디있어 · PostHog'));
+      option.title.find(title => title.text === 'korea · PostHog'));
   }
   for (const selected of ['.*', 'korea', '(korea|Virtue)']) {
     for (const card of koreaCards(selected, fields)) {

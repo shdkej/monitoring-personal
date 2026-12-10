@@ -32,6 +32,14 @@
       "targetBlank": false,
       "title": "레이어 대시보드",
       "type": "dashboards"
+    },
+    {
+      "type": "link",
+      "title": "korea",
+      "url": "/d/layer-customer/e30bb48?var-app=korea",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false
     }
   ],
   "liveNow": false,
@@ -40,7 +48,7 @@
       "id": 1,
       "type": "stat",
       "title": "비즈니스 · 이번 주 신규 활성",
-      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
+      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장, korea의 가게 상세 열기입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -62,7 +70,7 @@
           "expr": "posthog_pmf_current_week{metric=\"activated\"}",
           "instant": true,
           "range": false,
-          "legendFormat": "{{app}}"
+          "legendFormat": "{{service}}"
         }
       ],
       "fieldConfig": {
@@ -88,7 +96,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "모두의정책"
+              "options": "policycock"
             },
             "properties": [
               {
@@ -97,13 +105,17 @@
                   "mode": "fixed",
                   "fixedColor": "#5794F2"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "모두의정책"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Virtue"
+              "options": "virtue"
             },
             "properties": [
               {
@@ -112,13 +124,17 @@
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "Virtue"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "국산 어디있어"
+              "options": "korea"
             },
             "properties": [
               {
@@ -157,7 +173,7 @@
       "id": 2,
       "type": "stat",
       "title": "고객 · 신규 사용자",
-      "description": "GA4 속성 기준 지난 7일. Space가 매일 10:15 KST에 갱신합니다. 관측 후 30시간이 지나거나 해당 앱 수집에 실패하면 선이 끊깁니다.",
+      "description": "GA4 연결 앱은 최근 완료 7일의 신규 사용자 수입니다. korea는 PostHog에서 최근 7일간 분석에 동의하고 처음 방문한 브라우저 수입니다.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -176,7 +192,19 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max by (scope) (ga4_app_rolling7d_count{metric=\"newUsers\"})",
+          "expr": "max by (scope) (ga4_app_rolling7d_count{metric=\"newUsers\",scope!=\"korea\"})",
+          "legendFormat": "{{scope}}",
+          "range": false,
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (scope) (max by (scope, metric) (posthog_app_first_visits{scope=\"korea\",metric=~\"sharedActivated|sharedPending|otherActivated|otherPending\"}))",
           "legendFormat": "{{scope}}",
           "range": false,
           "instant": true
@@ -259,6 +287,16 @@
                   "mode": "fixed",
                   "fixedColor": "#E0707A"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "korea 고객 레이어",
+                    "url": "/d/layer-customer/e30bb48?var-app=korea",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },

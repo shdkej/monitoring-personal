@@ -27,7 +27,7 @@
       "id": 1,
       "type": "stat",
       "title": "북극성 · 이번 주 신규 활성 브라우저",
-      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
+      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장, korea의 가게 상세 열기입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -49,7 +49,7 @@
           "expr": "posthog_pmf_current_week{metric=\"activated\",service=~\"${service:regex}\"}",
           "instant": true,
           "range": false,
-          "legendFormat": "{{app}}"
+          "legendFormat": "{{service}}"
         }
       ],
       "fieldConfig": {
@@ -67,7 +67,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "모두의정책"
+              "options": "policycock"
             },
             "properties": [
               {
@@ -76,13 +76,17 @@
                   "mode": "fixed",
                   "fixedColor": "#5794F2"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "모두의정책"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Virtue"
+              "options": "virtue"
             },
             "properties": [
               {
@@ -91,13 +95,17 @@
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "Virtue"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "국산 어디있어"
+              "options": "korea"
             },
             "properties": [
               {
@@ -136,7 +144,7 @@
       "id": 2,
       "type": "stat",
       "title": "이번 주 신규 유입 · 브라우저",
-      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
+      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장, korea의 가게 상세 열기입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. ",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -158,7 +166,7 @@
           "expr": "posthog_pmf_current_week{metric=\"entrants\",service=~\"${service:regex}\"}",
           "instant": true,
           "range": false,
-          "legendFormat": "{{app}}"
+          "legendFormat": "{{service}}"
         }
       ],
       "fieldConfig": {
@@ -176,7 +184,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "모두의정책"
+              "options": "policycock"
             },
             "properties": [
               {
@@ -185,13 +193,17 @@
                   "mode": "fixed",
                   "fixedColor": "#5794F2"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "모두의정책"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Virtue"
+              "options": "virtue"
             },
             "properties": [
               {
@@ -200,13 +212,17 @@
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "Virtue"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "국산 어디있어"
+              "options": "korea"
             },
             "properties": [
               {
@@ -245,7 +261,7 @@
       "id": 3,
       "type": "table",
       "title": "첫 핵심 행동 · 완료율과 표본",
-      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. 첫 방문 세션(30분 비활성, 최대 24시간)에서 완료했는지 봅니다. 완료율의 분자·분모 모두 진입 후 24시간이 지난 표본으로 제한합니다. 일찍 완료했어도 24시간 전에는 관찰 중입니다. 위의 신규 활성 수는 현재까지 완료한 전체 표본이므로 이 비율의 분자와 다를 수 있습니다.",
+      "description": "동의한 익명 브라우저 기준이며 실제 사람 수와 다를 수 있습니다. 앱·기기 간 중복 제거를 하지 않습니다. QA 트래픽은 제외합니다. PostHog 원천을 15분마다 조회하며 45분 넘게 갱신되지 않으면 숨깁니다. 한국 시간 월요일 00시부터 현재까지의 신규 유입 코호트. 상단 시간 선택과 무관한 고정 집계입니다. 첫 핵심 행동은 모두의정책의 사례 열람, Virtue의 덕행 저장, korea의 가게 상세 열기입니다. 사례 열람은 잠정 가치 신호이며 PMF 달성을 의미하지 않습니다. 첫 방문 세션(30분 비활성, 최대 24시간)에서 완료했는지 봅니다. 완료율의 분자·분모 모두 진입 후 24시간이 지난 표본으로 제한합니다. 일찍 완료했어도 24시간 전에는 관찰 중입니다. 위의 신규 활성 수는 현재까지 완료한 전체 표본이므로 이 비율의 분자와 다를 수 있습니다.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "market-trends"
@@ -274,7 +290,7 @@
           "root_selector": "summary",
           "columns": [
             {
-              "selector": "app",
+              "selector": "service",
               "text": "앱",
               "type": "string"
             },
@@ -352,17 +368,20 @@
                   {
                     "type": "value",
                     "options": {
-                      "모두의정책": {
+                      "policycock": {
                         "color": "#5794F2",
-                        "index": 0
+                        "index": 0,
+                        "text": "모두의정책"
                       },
-                      "Virtue": {
+                      "virtue": {
                         "color": "#B39DDB",
-                        "index": 1
+                        "index": 1,
+                        "text": "Virtue"
                       },
-                      "국산 어디있어": {
+                      "korea": {
                         "color": "#E0707A",
-                        "index": 2
+                        "index": 2,
+                        "text": "korea"
                       }
                     }
                   }
@@ -428,7 +447,7 @@
           "root_selector": "reuse",
           "columns": [
             {
-              "selector": "app",
+              "selector": "service",
               "text": "앱",
               "type": "string"
             },
@@ -520,17 +539,20 @@
                   {
                     "type": "value",
                     "options": {
-                      "모두의정책": {
+                      "policycock": {
                         "color": "#5794F2",
-                        "index": 0
+                        "index": 0,
+                        "text": "모두의정책"
                       },
-                      "Virtue": {
+                      "virtue": {
                         "color": "#B39DDB",
-                        "index": 1
+                        "index": 1,
+                        "text": "Virtue"
                       },
-                      "국산 어디있어": {
+                      "korea": {
                         "color": "#E0707A",
-                        "index": 2
+                        "index": 2,
+                        "text": "korea"
                       }
                     }
                   }
@@ -615,7 +637,7 @@
               "type": "string"
             },
             {
-              "selector": "app",
+              "selector": "service",
               "text": "앱",
               "type": "string"
             },
@@ -748,17 +770,20 @@
                   {
                     "type": "value",
                     "options": {
-                      "모두의정책": {
+                      "policycock": {
                         "color": "#5794F2",
-                        "index": 0
+                        "index": 0,
+                        "text": "모두의정책"
                       },
-                      "Virtue": {
+                      "virtue": {
                         "color": "#B39DDB",
-                        "index": 1
+                        "index": 1,
+                        "text": "Virtue"
                       },
-                      "국산 어디있어": {
+                      "korea": {
                         "color": "#E0707A",
-                        "index": 2
+                        "index": 2,
+                        "text": "korea"
                       }
                     }
                   }
@@ -838,7 +863,7 @@
           "root_selector": "channels",
           "columns": [
             {
-              "selector": "app",
+              "selector": "service",
               "text": "앱",
               "type": "string"
             },
@@ -931,17 +956,20 @@
                   {
                     "type": "value",
                     "options": {
-                      "모두의정책": {
+                      "policycock": {
                         "color": "#5794F2",
-                        "index": 0
+                        "index": 0,
+                        "text": "모두의정책"
                       },
-                      "Virtue": {
+                      "virtue": {
                         "color": "#B39DDB",
-                        "index": 1
+                        "index": 1,
+                        "text": "Virtue"
                       },
-                      "국산 어디있어": {
+                      "korea": {
                         "color": "#E0707A",
-                        "index": 2
+                        "index": 2,
+                        "text": "korea"
                       }
                     }
                   }
@@ -1298,7 +1326,7 @@
         "name": "service",
         "label": "앱",
         "type": "custom",
-        "query": "모두의정책 : policycock,Virtue : virtue,국산 어디있어 : korea",
+        "query": "모두의정책 : policycock,Virtue : virtue,korea",
         "current": {
           "selected": true,
           "text": "All",
@@ -1322,7 +1350,7 @@
           },
           {
             "selected": false,
-            "text": "국산 어디있어",
+            "text": "korea",
             "value": "korea"
           }
         ],

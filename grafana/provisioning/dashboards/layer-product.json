@@ -214,7 +214,7 @@
       "id": 8,
       "type": "timeseries",
       "title": "핵심 작업 완료 건수",
-      "description": "PostHog에서 UTC 기준 최근 완료된 7일간의 핵심 행동 발생 건수를 셉니다. policycock은 사례 열람(case_opened), miniapp-image-tools는 이미지 변환 완료(transform_succeeded), Virtue는 덕행 저장(deed_saved), korea(국산 어디있어)는 가게 상세 열기(store_opened)이며 합성 이벤트를 제외합니다.",
+      "description": "PostHog에서 UTC 기준 최근 완료된 7일간의 핵심 행동 발생 건수를 셉니다. policycock은 사례 열람(case_opened), miniapp-image-tools는 이미지 변환 완료(transform_succeeded), Virtue는 덕행 저장(deed_saved), korea는 가게 상세 열기(store_opened)이며 합성 이벤트를 제외합니다.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

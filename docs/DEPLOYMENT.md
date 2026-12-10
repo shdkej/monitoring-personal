@@ -49,7 +49,7 @@
 
 ## 대시보드 탐색과 제거
 
-- `main-overview`의 상단에는 비즈니스·고객·제품·시스템 상세 대시보드로 가는 네 링크가 보입니다.
+- `main-overview`의 상단에는 비즈니스·고객·제품·시스템 상세 대시보드로 가는 네 링크와 `korea`를 선택한 고객 레이어 바로가기가 보입니다.
   데이터가 표시되는 요약 카드 값에도 각 대응 링크가 있고, `N/A` 상태에서도 상단 링크로 이동할 수 있습니다.
 - 대시보드는 Kustomize가 생성한 ConfigMap을 Grafana sidecar가 읽습니다. 소스 JSON과
   `configMapGenerator` 항목을 함께 제거하면 Argo CD prune 후 sidecar가 대시보드 파일을 제거하며,
@@ -74,7 +74,7 @@
 - 새 PostHog 퍼널 지표는 `start > 0`일 때만 전환·이탈률 series를 발행합니다. 시작자가 없을 때
   이탈률을 0%로 오인하지 않도록 해당 series는 내보내지 않습니다.
 - exporter는 PostHog 프로젝트 목록을 시간마다 탐색하고, 15분마다 프로젝트와 앱별로 집계합니다. 공유 프로젝트 424014에서는 승인된 앱 ID를 먼저 적용하고 호스트를 보조로 사용합니다. 개인 Grafana는 새 프로젝트, 최근 120일의 유효한 앱 ID와 소유 도메인의 새 호스트를 포함합니다. 식별되지 않은 이벤트는 해당 프로젝트의 ‘앱 미지정’으로 묶고 합성 트래픽은 제외합니다. 앱별 집계는 45분 동안 유효합니다. `product_sessions{service="virtue"}`를 포함한 기존 지표도 해당 앱의 값입니다. 핵심 작업과 퍼널은 이벤트 정의가 있는 앱에만 적용합니다.
-- 국산 어디있어(`korea.minimalcollector.com`, `app_id=korea`, 2026-12-10)는 개인 Grafana 전용 앱이다. `inventory.js`의 발견 단계에서 `app:` 접두어 없이 `korea`로 표시하고, 핵심 작업은 `store_opened`(가게 상세 열기)다. 공개 피드용 `calendar.js` scopes와 Space `analytics-inventory.json`에는 넣지 않는다. 2026-12-10부터 첫 방문(`first-visit.js`)·PMF(`pmf.js`)·고객 문의(`gmail.js`, 제목 태그 `[국산 어디있어]`)에도 포함하며 레이어 1 앱 선택(`국산 어디있어 : korea`, All=`policycock|virtue|korea`)과 레이어 2 첫 방문 경로 패널에 표시한다. 사이트는 Space `sites/korea/dist/assets/first-visit.js`(policycock과 같은 프로토콜)로 동의 v3 후에만 보낸다. 대시보드 색은 `#E0707A`. 이벤트는 사이트의 동의 후에만 발생하며 사람 프로필을 만들지 않는다(`$process_person_profile: false`). GA4 속성은 없다. 레이어 2는 앱 선택과 범례에 국산 어디있어를 표시하며 기존 URL 값은 `korea`다. 신규 사용자 패널과 앱별 유입 요약은 최근 7일의 PostHog 첫 방문을 사용한다. 공유·그 외 경로마다 완료와 미완료를 더하며, 미완료에 포함된 이탈은 다시 더하지 않는다. 직전 비교 구간 방문자가 없어 재방문율을 계산할 수 없으면 범례에 이유를 표시한다.
+- 국산 어디있어(`korea.minimalcollector.com`, `app_id=korea`, 2026-12-10)는 개인 Grafana 전용 앱이다. `inventory.js`의 발견 단계에서 `app:` 접두어 없이 `korea`로 표시하고, 핵심 작업은 `store_opened`(가게 상세 열기)다. 공개 피드용 `calendar.js` scopes와 Space `analytics-inventory.json`에는 넣지 않는다. 2026-12-10부터 첫 방문(`first-visit.js`)·PMF(`pmf.js`)·고객 문의(`gmail.js`, 제목 태그 `[국산 어디있어]`)에도 포함하며 레이어 1 앱 선택(`korea`, All=`policycock|virtue|korea`)과 레이어 2 첫 방문 경로 패널에 표시한다. 사이트는 Space `sites/korea/dist/assets/first-visit.js`(policycock과 같은 프로토콜)로 동의 v3 후에만 보낸다. 대시보드 색은 `#E0707A`. 이벤트는 사이트의 동의 후에만 발생하며 사람 프로필을 만들지 않는다(`$process_person_profile: false`). GA4 속성은 없다. Overview와 상세 레이어의 앱 선택·카드·표·범례에는 `korea`로 표시한다. Overview 고객 카드와 레이어 2의 신규 사용자 패널은 같은 첫 방문 집계를 사용한다. 신규 사용자 패널과 앱별 유입 요약은 최근 7일의 PostHog 첫 방문을 사용한다. 공유·그 외 경로마다 완료와 미완료를 더하며, 미완료에 포함된 이탈은 다시 더하지 않는다. 직전 비교 구간 방문자가 없어 재방문율을 계산할 수 없으면 범례에 이유를 표시한다.
 - `posthog_app_calendar_count`는 한국 시간 일간 7개·주간 4개·월간 2개와 UTC 최근 완료 7일을 제공합니다. 공개 Space 피드용 `/analytics-posthog.json`은 등록된 범위만 별도로 집계합니다. 수집 실패 시 마지막 성공 시각을 유지합니다.
 - GA4 여섯 속성의 API 보고서와 Instagram 인사이트의 exporter 설정은 `k8s/posthog-exporter/deployment.yaml`에 있습니다. `analytics_api_last_success_timestamp_seconds`와 `analytics_api_consecutive_failures`로 원천별 성공 시각과 연속 실패 횟수를 조회합니다. 고객 대시보드의 유입 패널은 GA4 일간 추이, 최근 완료 7일의 앱별 유입, Instagram 계정 조회·도달을 동시에 표시합니다. 계정별 조회와 앱 유입은 서로 다른 집계입니다.
 - exporter 소스를 수정하면 Deployment의 `SOURCE_REVISION`을 갱신하여 새 Pod가 코드를 읽게 합니다. 회귀 검사는 `cd posthog-exporter && node --test`로 실행합니다.
@@ -86,7 +86,7 @@
 - 변경 완료 보고에는 수정한 문서, source commit, Argo CD revision, Prometheus/Grafana 검증
   결과와 남은 화면 검증 경계를 함께 적습니다.
 
-고객 레이어의 첫 방문 지표는 policycock·Virtue·국산 어디있어 웹의 동의 기반 이벤트를 15분마다 조회합니다. 시각 기준 지난 7일의 `first_session_started`를 브라우저의 첫 세션 ID별로 묶고, 같은 ID의 `first_session_activated`와 공유 유입 표시를 집계합니다. 브라우저 저장소가 지워지면 새 방문으로 관측될 수 있습니다. 시작 이벤트가 없으면 완료율은 비어 있으며 공유 유입 수는 0입니다.
+고객 레이어의 첫 방문 지표는 policycock·Virtue·korea 웹의 동의 기반 이벤트를 15분마다 조회합니다. 시각 기준 지난 7일의 `first_session_started`를 브라우저의 첫 세션 ID별로 묶고, 같은 ID의 `first_session_activated`와 공유 유입 표시를 집계합니다. 브라우저 저장소가 지워지면 새 방문으로 관측될 수 있습니다. 시작 이벤트가 없으면 완료율은 비어 있으며 공유 유입 수는 0입니다.
 
 Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존 일일 Ego 작업이 비공개 ConfigMap에 전달합니다. 마지막 관측 후 30시간이 지나면 숨기며 API가 담당하는 `@minimal_collector`는 기존 시간별 API 값을 사용합니다.
 
