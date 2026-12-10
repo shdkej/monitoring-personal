@@ -15,14 +15,10 @@ data:
           metrics:
             - name: Invocations
               statistics: [Sum]
-            - name: Duration
-              statistics: [Average, p50, p99]
             - name: Errors
               statistics: [Sum]
             - name: Throttles
               statistics: [Sum]
-            - name: ConcurrentExecutions
-              statistics: [Maximum]
         - type: AWS/DynamoDB
           regions: [ap-northeast-2]
           period: 600
@@ -63,19 +59,3 @@ data:
               statistics: [Sum]
             - name: PerformanceNavigationDuration
               statistics: [Average, p95, p99]
-
-    # Daily S3 metrics do not require tagged buckets or paid request-metric opt-in.
-    customNamespace:
-      - name: s3-storage
-        namespace: AWS/S3
-        regions: [ap-northeast-2]
-        dimensionNameRequirements: [BucketName, StorageType]
-        period: 86400
-        length: 259200
-        nilToZero: false
-        addCloudwatchTimestamp: false
-        metrics:
-          - name: BucketSizeBytes
-            statistics: [Average]
-          - name: NumberOfObjects
-            statistics: [Average]

@@ -14,6 +14,7 @@ resources:
   - k8s/monitoring-config/alertmanager-config.yaml
   - k8s/monitoring-config/grafana-datasource.yaml
   - k8s/monitoring-config/yace-config.yaml
+  - k8s/yace-s3
   # posthog-exporter (제품 지표 브리지)
   - k8s/posthog-exporter/deployment.yaml
   - k8s/posthog-exporter/service.yaml

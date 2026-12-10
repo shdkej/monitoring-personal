@@ -25,6 +25,7 @@ Grafana 변경은 [Dashboard 계약](docs/DEPLOYMENT.md#dashboard-계약)에 따
 `python3 -m unittest discover -s dispatcher-exporter -v`로 실행합니다.
 
 시스템 레이어의 S3 카드는 서울 리전(`ap-northeast-2`)의 관측 저장량·객체 수·버킷 수를 표시합니다.
+S3 전용 수집기가 6시간마다 AWS의 일간 지표를 가져옵니다. Lambda·DynamoDB·RUM 조회 주기는 5분입니다.
 같은 대시보드 하단의 `S3 상세` 행에서 버킷별 값과 서울 리전의 저장량 추이를 확인할 수 있습니다.
 
 비즈니스 레이어의 시장 검색 추이는 네이버 데이터랩에서 미니멀·변화추적(트래킹)·에이전트·

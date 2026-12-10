@@ -158,14 +158,17 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
 
 ## 서울 S3 저장량
 
-- `k8s/monitoring-config/yace-config.yaml`의 YACE v0.63.0은 서울(`ap-northeast-2`)에서
-  Lambda·DynamoDB·RUM과 S3를 수집합니다. S3는 일반 버킷의 `BucketName, StorageType`
-  차원을 태그 없이 조회합니다. 계정 비용은 AWS Cost Explorer에서 확인합니다.
+- 서울(`ap-northeast-2`)에서 YACE v0.63.0 두 인스턴스를 운영합니다. Space Helm 릴리스의 기존
+  YACE는 `k8s/monitoring-config/yace-config.yaml`에 따라 Lambda·DynamoDB·RUM을 5분마다
+  조회합니다. Lambda 수집 대상은 `Invocations`·`Errors`·`Throttles`의 합계입니다.
+- `k8s/yace-s3/`는 Argo CD가 배포하는 S3 전용 YACE의 정본입니다. 기존 YACE와 같은 AWS
+  Secret으로 일반 버킷의 `BucketName, StorageType` 차원을 태그 없이 조회합니다. 전용 Pod는
+  시작할 때 바로 조회하고 이후 6시간마다 AWS를 조회합니다. 재시작 시 첫 조회가 다시 발생합니다.
 - 저장량·객체 수는 AWS 일간 지표입니다. period 86400, length 259200으로 최근 3일의 최신 값을
   요청하며 원래 CloudWatch timestamp를 Prometheus sample timestamp로 붙이지 않습니다.
   오래된 일간 sample의 수집 거부를 피하기 위한 설정이며 실시간 저장량이라는 뜻은 아닙니다.
-  YACE의 기존 AWS polling은 5분, Prometheus scrape는 15분입니다. instant 패널은 최근 30분의
-  수집값을 사용하고 NaN은 0으로 채우지 않습니다. 과거 추이는 수집 시작 이후만 있습니다.
+  Prometheus는 15분마다 전용 수집기의 메모리 캐시를 읽습니다. instant 패널은 최근 30분의
+  Prometheus 샘플을 사용합니다. 결측값은 NaN으로 유지합니다.
 - 저장량은 모든 관측 StorageType을 합산하며 객체 수는 AllStorageTypes만 사용합니다.
   복제된 exporter 시계열은 버킷/클래스 기준 max로 중복 제거합니다. 미관측 버킷은 0으로 추정하지
   않고 관측 버킷 수를 함께 표시합니다. 현재/과거 객체 버전·메타데이터·미완료 multipart 등이
@@ -177,10 +180,15 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
   AWS가 안내하는 처리 성능 기준이며 고정 한도가 아닙니다. 현재 AWS/S3에는 저장량·객체 수만
   있어 요청률·지연·503 성능 여유는 미측정입니다. 유료 request metrics 활성화는 별도 비용 승인
   이후 대상 버킷·prefix와 지표를 정합니다.
-- ConfigMap 배포 후 대상 YACE Deployment를 재시작합니다. 새 Pod의 `/metrics`에서
-  S3 저장량·객체 수 시계열의 리전이 서울인지, `aws_billing_estimated_charges_maximum`이
-  사라졌는지 확인합니다. 다음 Prometheus 수집 후 Grafana 요약 카드와 버킷별 표를 대조합니다.
-  복구 시 변경 커밋을 revert하고 Argo CD 동기화 후 YACE Deployment를 재시작합니다.
+- 변경 전 `python3 -m unittest discover -s tests -p test_yace.py`로 Kustomize가 렌더한 두
+  수집기와 ServiceMonitor의 연결을 검사합니다(`kubectl`, PyYAML 필요).
+- 최초 전환 시 Argo CD 동기화 후 `yace-s3` Pod의 `/metrics`에서 서울 저장량·객체 수를 확인하고
+  기존 `yace-prometheus-yet-another-cloudwatch-exporter` Deployment를 바로 재시작합니다.
+  기존 Pod가 새 ConfigMap을 읽기 전까지는 양쪽에서 S3를 조회할 수 있습니다. 이후 전용 설정
+  변경은 Kustomize의 ConfigMap 이름 해시가 `yace-s3` 교체를 유발합니다.
+- 다음 Prometheus 수집 후 `up{service="yace-s3"}`가 1이고 서울 S3 시계열이 해당 서비스에서만
+  나오는지 확인합니다. 기존 YACE의 `/metrics`와 대조하고 Grafana 요약 카드·버킷별 표를 확인합니다.
+  최초 분리를 되돌릴 때는 커밋을 revert한 뒤 Argo CD 동기화 및 기존 YACE 재시작을 확인합니다.
 
 ## OpenClaw 에러 내용
 

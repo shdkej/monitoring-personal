@@ -1,0 +1,15 @@
+apiVersion: v1alpha1
+customNamespace:
+  - name: s3-storage
+    namespace: AWS/S3
+    regions: [ap-northeast-2]
+    dimensionNameRequirements: [BucketName, StorageType]
+    period: 86400
+    length: 259200
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: BucketSizeBytes
+        statistics: [Average]
+      - name: NumberOfObjects
+        statistics: [Average]
