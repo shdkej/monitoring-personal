@@ -4,6 +4,7 @@ const {registerSupport} = require('./support');
 const {createAnalyticsApi, HOUR} = require('./analytics-api');
 const {projectMetrics, registerActivity} = require('./project-metrics');
 const {createPmf, selectPmf} = require('./pmf');
+const {startPosthogPoll, readyToServe} = require('./posthog-poll');
 const {firstVisitMetrics} = require('./first-visit');
 const client = require('prom-client');
 const {collectSnapshot, createSnapshotCache} = require('./calendar');
@@ -182,8 +183,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', host: POSTHOG_HOST, projects: privateProjects.projects, allApps: privateProjects.fresh.flatMap(p => p.health.rows.map(r => r.scope)) });
 });
 
-// 첫 폴링을 끝낸 뒤 서빙 시작 (초기 데이터 보장). 실패해도 서버는 띄운다.
 async function start() {
+  const startedAt = Date.now();
   void marketTrends.refresh();
   setInterval(() => void marketTrends.refresh(), HOUR);
   const threads = createThreads(register);
@@ -204,15 +205,18 @@ async function start() {
   setInterval(refreshApi, HOUR);
   const collectGA4 = registerGA4(register, {api: analyticsApi});
   const refreshGA4 = () => collectGA4().catch(err => console.error('GA4 피드 수집 실패:', err.message));
-  const refreshHealth = () => privateProjects.refresh().catch(err => console.error('PostHog 앱 품질 수집 실패:', err.message));
   const refreshFirstVisits = () => firstVisits.refresh().catch(err => console.error('PostHog 첫 방문 수집 실패:', err.message));
-  const refreshPmf = () => pmf.refresh().catch(() => console.error('PMF cohort refresh failed'));
-  void refreshPmf();
-  setInterval(refreshPmf, 15 * 60 * 1000);
+  const pmfPoll = startPosthogPoll(() => pmf.refresh(), () => console.error('PMF cohort refresh failed'));
   void refreshFirstVisits();
   setInterval(refreshFirstVisits, 15 * 60 * 1000);
-  void refreshHealth();
-  setInterval(refreshHealth, 15 * 60 * 1000);
+  const healthPoll = startPosthogPoll(async () => {
+    await privateProjects.refresh();
+    if (privateProjects.projects.length && !privateProjects.fresh.length) throw Error('No fresh project observations');
+  }, err => console.error('PostHog 앱 품질 수집 실패:', err.message));
+  app.get('/ready', (_req, res) => {
+    const ready = readyToServe([pmfPoll, healthPoll], Date.now() - startedAt);
+    res.sendStatus(ready ? 200 : 503);
+  });
   void refreshGA4();
   setInterval(refreshGA4, 15 * 60 * 1000);
   void refreshCalendar();
