@@ -214,13 +214,14 @@ OpenClaw 메시지 표는 모바일에서 열이 찌그러지지 않도록 KST �
   추가하지 않고 8개 지표를 유지합니다. 앱 선택과 무관한 공통 시장 검색어입니다.
 - 수집 정본은 `posthog-exporter/market-trends.js`와 `market-trends-keywords.json`입니다.
   기존 exporter 프로세스가 [네이버 데이터랩 공식 검색 API](https://developers.naver.com/docs/serviceapi/datalab/search/search.md)를
-  매일 한 번 조회합니다. 검색어는 사용자 지정 5개이며 띄어쓰기와 트래킹 표현만 묶습니다.
+  매일 여섯 주제의 검색 추이를 갱신합니다. 첫 요청에는 기존 다섯 주제를 보내고, 두 번째 요청에는 첫 요청에서 최고점을 기록한 주제와 `국산`을 보냅니다.
+  최고점을 기록한 주의 두 응답값으로 첫 요청의 지수를 환산해 여섯 주제를 같은 척도로 표시합니다. 두 번째 조회가 실패하거나 양수였던 기준값을 대조할 수 없으면 갱신을 보류합니다.
   검색어 그룹을 바꿀 때는 패널의 Infinity columns도 함께 바꿉니다.
 - Kubernetes Secret `monitoring/market-trends-naver`의 `client-id`, `client-secret`을
   `/etc/market-trends`에 읽기 전용으로 마운트합니다. 기존 승인된 네이버 인증을 재사용하며
   비밀값을 저장소·로그·Grafana에 넣지 않습니다. 누락되어도 기존 analytics 수집은 계속됩니다.
 - 한국 시간 기준 최근 완료된 월~일 52주입니다. 전체 기기·성별·연령이며 API에 지역 필터는
-  없습니다. 다섯 그룹·기간 전체의 공통 최고 검색량을 100으로 삼은 원천 상대지수를 유지합니다.
+  없습니다. 여섯 그룹과 조회 기간을 통틀어 가장 높은 주간 검색량을 100으로 표시합니다.
   미반환 주는 null이고 선으로 잇거나 0으로 채우지 않습니다. 넓은 검색어의 다른 의미도 포함됩니다.
 - 성공 뒤 24시간, 실패 뒤 6시간 간격으로 재시도합니다. 실패 시 마지막 정상 응답과 원래 수집
   시각을 유지하고, 72시간 초과 또는 최초 실패는 HTTP 503으로 표시합니다. 재시작 시 메모리
@@ -232,7 +233,7 @@ OpenClaw 메시지 표는 모바일에서 열이 찌그러지지 않도록 KST �
   범위만 표시됩니다. 원천 응답은 항상 현재 기준 최근 완료 52주입니다.
 - 검증 순서: `cd posthog-exporter && npm ci --ignore-scripts && node --test` →
   `kubectl kustomize .` 및 Deployment/ConfigMap server dry-run → commit/push → Argo CD
-  revision·rollout → 내부 JSON의 52행/5열·누락값 → Grafana `/api/ds/query`와 실제 PC·모바일
+  revision·rollout → 내부 JSON의 52행과 검색어 열 6개·누락값 → Grafana `/api/ds/query`와 실제 PC·모바일
   렌더를 확인합니다. 소스 수정 시 `SOURCE_REVISION`도 갱신합니다. 복구는 변경 커밋 revert와
   Argo CD 동기화이며 기존 analytics 설정과 다른 Secret은 유지합니다.
 - 2026-11-27 기존 인증으로 실제 API 응답을 확인했습니다. 이 레거시 API는
