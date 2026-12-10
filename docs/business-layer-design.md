@@ -75,7 +75,7 @@ Threads는 사용자 지정 `minimal_collector`·`_archivenoh`의 조회와 반�
 | 5 | 로그인 성공률 | 성공 로그인 ÷ 로그인 시도 | 입력 필요: 로그인 시도·성공 이벤트 |
 | 6 | 결제 성공률 | 성공 결제 ÷ 결제 시도 | 입력 필요: 결제 시도·성공·실패 이벤트 |
 | 7 | 제품 세션 수 | 앱 내 고유 세션 수 | 연결됨. PostHog 앱별 UTC 기준 최근 완료 7일의 고유 세션 ID 수 |
-| 8 | 핵심 작업 완료 건수 | UTC 최근 완료 7일의 앱별 핵심 행동 이벤트 건수 | policycock 사례 열람, miniapp-image-tools 이미지 변환 완료, Virtue 덕행 저장. 합성 이벤트 제외 |
+| 8 | 핵심 작업 완료 건수 | UTC 최근 완료 7일의 앱별 핵심 행동 이벤트 건수 | policycock 사례 열람, miniapp-image-tools 이미지 변환 완료, Virtue 덕행 저장, korea 가게 상세 열기. 합성 이벤트 제외 |
 
 CloudWatch RUM의 페이지 탐색 지연은 API 응답시간과 같지 않다. 서버/API p95·p99가 필요하면 앱별 서버 계측이나 CloudWatch 서비스 지표를 별도 연결한다. FID는 현재 Core Web Vitals의 상호작용 반응성 지표가 아니므로 새 대시보드에는 INP를 사용한다.
 

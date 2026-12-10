@@ -4,6 +4,8 @@ const completionEvents = new Map([
   ['policycock', 'case_opened'],
   ['Virtue', 'deed_saved'],
   ['miniapp-image-tools', 'transform_succeeded'],
+  // 국산 어디있어(korea.minimalcollector.com): 가게 상세 열기. 개인 Grafana 범위에서만 발견된다.
+  ['korea', 'store_opened'],
 ]);
 
 function healthQuery(end, groups, privateScope) {

@@ -6,10 +6,12 @@ function projectScopes(project, rows) {
   if (!Array.isArray(rows) || rows.length > 200) throw Error('Unexpected PostHog app inventory');
   const shared = project === PROJECT;
   const known = shared ? scopes.slice(0, -1) : [];
+// 개인 Grafana 전용으로 'app:' 접두어 없이 보이는 공유 프로젝트 앱. 공개 피드(calendar scopes)에는 넣지 않는다.
+const plain = ['blog', 'afzma', 'korea'];
   const added = new Map();
   for (const [app, host] of rows) {
     if (typeof app === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(app)) {
-      if (!known.some(s => s.appId === app)) added.set('id:'+app, {name: shared && ['blog', 'afzma'].includes(app) ? app : 'app:'+app, appId:app});
+      if (!known.some(s => s.appId === app)) added.set('id:'+app, {name: shared && plain.includes(app) ? app : 'app:'+app, appId:app});
     } else if (!app && typeof host === 'string' && /^(?:[a-z0-9-]+\.)+shdkej\.com$/.test(host) && host.length <= 100) {
       if (!known.some(s => s.hosts?.includes(host))) added.set('host:'+host, {name:'host:'+host, hosts:[host]});
     }

@@ -22,6 +22,13 @@ test('private discovery keeps verified apps together and separates new projects 
   assert.equal(r.rows[0].values.events,2);
 });
 
+test('korea is discovered privately under a plain label and stays out of the public scopes', async () => {
+  const {scopes} = require('./calendar');
+  const groups = projectScopes('424014', [['korea',null],['policycock',null]]);
+  assert.ok(groups.some(g => g.name === 'korea' && g.appId === 'korea'));
+  assert.ok(!scopes.some(s => s.appId === 'korea'));
+});
+
 test('one inaccessible project does not prevent collecting another project', async () => {
   const response = async () => ({ok:true,json:async()=>({results:[{id:424014},{id:7}],next:null})});
   const query = async (id) => {
