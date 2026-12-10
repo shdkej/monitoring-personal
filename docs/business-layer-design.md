@@ -89,7 +89,7 @@ CloudWatch RUM의 페이지 탐색 지연은 API 응답시간과 같지 않다. 
 | 4 | 네트워크 트래픽 | 전체 노드 송수신 합계 | 연결됨: node-exporter |
 | 5 | OpenClaw 에러 로그 | 최근 24시간 ERROR·FATAL 건수와 최신 50개 발생 시각·마스킹 메시지 | 연결됨: Prometheus 건수 + 내부 JSON API의 상세 표 |
 | 6 | 노드 헬스체크 | 노드별 수집 정상·실패·미수집 상태 타일 | 연결됨: Prometheus `up` + `kube_node_info` |
-| 7 | S3 사용량·요금 | 일간 저장량·객체 수·관측 버킷 수와 S3 월 누적 예상 요금 | 연결됨: AWS/S3·AWS/Billing. 무료 혜택·월 예산·요청 성능은 실제 확인 상태와 구분 |
+| 7 | 서울 S3 사용량 | 서울 일반 버킷의 일간 저장량·객체 수·관측 버킷 수 | AWS/S3 연결. 요청 성능은 미측정 |
 | 8 | 의존 서비스 포화·오류 | Lambda 오류·스로틀, DynamoDB 제한·지연 | 부분 연결: YACE scrape는 up. 현재 Lambda 호출·오류 샘플은 NaN, DynamoDB throttling series는 없음. 기대 리소스·CloudWatch 데이터 확인 필요 |
 
 ## 기간별 수집 현황 (2026-11-27)

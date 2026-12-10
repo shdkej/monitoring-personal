@@ -505,8 +505,8 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "S3 사용량·이번 달 요금",
-      "description": "관측된 일반 버킷의 저장량·객체 수(일간)와 계정 전체 S3 월 누적 예상 요금(USD)입니다. 유료 사용은 저장·요청·전송량에 따라 과금됩니다. 총 저장량에 따른 고정 속도 제한은 없으며 요청 성능은 prefix·요청 패턴별로 봅니다. 아래 S3 상세 행을 펼쳐 버킷별 사용량과 성능 수집 상태를 확인하세요.",
+      "title": "서울 S3 사용량",
+      "description": "서울 리전 일반 버킷의 일간 저장량·객체 수와 관측 버킷 수입니다. 아래 S3 상세 행에서 버킷별 사용량과 저장량 추이를 확인할 수 있습니다.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -525,7 +525,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average[30m])) >= 0)",
+          "expr": "sum(max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average{region=\"ap-northeast-2\"}[30m])) >= 0)",
           "legendFormat": "관측 저장량",
           "range": false,
           "instant": true
@@ -537,20 +537,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(max by (dimension_BucketName) (last_over_time(aws_s3_number_of_objects_average{dimension_StorageType=\"AllStorageTypes\"}[30m])) >= 0)",
+          "expr": "sum(max by (dimension_BucketName) (last_over_time(aws_s3_number_of_objects_average{region=\"ap-northeast-2\",dimension_StorageType=\"AllStorageTypes\"}[30m])) >= 0)",
           "legendFormat": "객체 수",
-          "range": false,
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "max(last_over_time(aws_billing_estimated_charges_maximum{dimension_ServiceName=\"AmazonS3\",dimension_Currency=\"USD\"}[30m]))",
-          "legendFormat": "이번 달 예상 요금",
           "range": false,
           "instant": true
         },
@@ -561,7 +549,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count(count by (dimension_BucketName) (last_over_time(aws_s3_bucket_size_bytes_average[30m]) >= 0))",
+          "expr": "count(count by (dimension_BucketName) (last_over_time(aws_s3_bucket_size_bytes_average{region=\"ap-northeast-2\"}[30m]) >= 0))",
           "legendFormat": "관측 버킷",
           "range": false,
           "instant": true
@@ -587,22 +575,6 @@
               {
                 "id": "unit",
                 "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "이번 달 예상 요금"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "currencyUSD"
               },
               {
                 "id": "decimals",
@@ -756,7 +728,7 @@
           },
           "id": 11,
           "type": "table",
-          "title": "버킷별 저장량·객체 수",
+          "title": "서울 버킷별 저장량·객체 수",
           "description": "최근 3일 안에 AWS 일간 관측이 있는 버킷만 표시합니다. 미관측 버킷을 0으로 간주하지 않습니다. 객체 수는 과거 버전·삭제 마커·미완료 멀티파트 조각도 포함할 수 있습니다.",
           "gridPos": {
             "x": 0,
@@ -771,7 +743,7 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (dimension_BucketName) (max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average[30m])) >= 0)",
+              "expr": "sum by (dimension_BucketName) (max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average{region=\"ap-northeast-2\"}[30m])) >= 0)",
               "format": "table",
               "instant": true,
               "range": false
@@ -782,7 +754,7 @@
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (dimension_BucketName) (max by (dimension_BucketName) (last_over_time(aws_s3_number_of_objects_average{dimension_StorageType=\"AllStorageTypes\"}[30m])) >= 0)",
+              "expr": "sum by (dimension_BucketName) (max by (dimension_BucketName) (last_over_time(aws_s3_number_of_objects_average{region=\"ap-northeast-2\",dimension_StorageType=\"AllStorageTypes\"}[30m])) >= 0)",
               "format": "table",
               "instant": true,
               "range": false
@@ -841,17 +813,17 @@
           },
           "id": 12,
           "type": "timeseries",
-          "title": "총 저장량 추이 · AWS 일간 집계",
+          "title": "서울 S3 총 저장량 추이 · AWS 일간 집계",
           "gridPos": {
             "x": 0,
             "y": 45,
-            "w": 12,
+            "w": 24,
             "h": 7
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "sum(max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average[30m])) >= 0)",
+              "expr": "sum(max by (dimension_BucketName, dimension_StorageType) (last_over_time(aws_s3_bucket_size_bytes_average{region=\"ap-northeast-2\"}[30m])) >= 0)",
               "range": true,
               "legendFormat": "관측 저장량"
             }
@@ -868,50 +840,9 @@
           }
         },
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "currencyUSD",
-              "noValue": "N/A",
-              "min": 0
-            },
-            "overrides": []
-          },
-          "id": 13,
-          "type": "timeseries",
-          "title": "이번 달 S3 누적 예상 요금",
-          "gridPos": {
-            "x": 12,
-            "y": 45,
-            "w": 12,
-            "h": 7
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "max(last_over_time(aws_billing_estimated_charges_maximum{dimension_ServiceName=\"AmazonS3\",dimension_Currency=\"USD\"}[30m]))",
-              "range": true,
-              "legendFormat": "S3 예상 요금 (USD)"
-            }
-          ],
-          "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "single"
-            }
-          }
-        },
-        {
           "id": 14,
           "type": "text",
-          "title": "과금·성능 여유를 읽는 기준",
+          "title": "S3 요청 성능과 측정 범위",
           "gridPos": {
             "x": 0,
             "y": 52,
@@ -920,7 +851,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "**비용** — 위 요금은 AWS/Billing의 계정 전체 S3 월 누적 예상 금액입니다. 최종 청구액과 차이가 날 수 있으며 CloudFront 등 다른 서비스 요금은 포함하지 않습니다. 월 예산은 아직 지정되지 않아 예산 잔액·사용률을 계산하지 않습니다. 2026-11-26 계정의 Free Tier API 전체 혜택 목록에서 S3 항목은 없었습니다. 현재 계정에 5GB 무료 한도를 임의 적용하지 않습니다.\n\n**성능** — 총 저장량이 일정 GB를 넘는다고 일괄적으로 느려지지 않습니다. AWS가 안내하는 기준은 partitioned prefix마다 최소 **쓰기 3,500회/초, 읽기 5,500회/초**입니다. 고정 상한이 아니며 트래픽 급증 시 확장 과정에서 503 Slow Down이 발생할 수 있습니다. 객체 크기·동시성·네트워크·저장 클래스도 영향을 줍니다.\n\n**현재 측정 공백** — S3 요청 메트릭이 활성화돼 있지 않아 요청률·FirstByteLatency·5xx/503 성능 여유는 미측정입니다. 현재 수집은 기존 저장량·요금 지표만 사용합니다. 요청 메트릭은 별도 유료 기능이라 활성화하지 않았습니다.\n\n[저장량·객체 수 정의](https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-dimensions.html) · [AWS 성능 기준](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html) · [요청 메트릭 과금](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)"
+            "content": "**성능** — 총 저장량이 일정 GB를 넘는다고 일괄적으로 느려지지 않습니다. AWS가 안내하는 기준은 partitioned prefix마다 최소 **쓰기 3,500회/초, 읽기 5,500회/초**입니다. 고정 상한이 아니며 트래픽 급증 시 확장 과정에서 503 Slow Down이 발생할 수 있습니다. 객체 크기·동시성·네트워크·저장 클래스도 영향을 줍니다.\n\n**현재 측정 공백** — S3 요청 메트릭이 활성화돼 있지 않아 요청률·FirstByteLatency·5xx/503 성능 여유는 미측정입니다. 서울 리전의 일간 저장량과 객체 수를 수집합니다. 요청 메트릭은 별도 유료 기능이라 활성화하지 않았습니다.\n\n[저장량·객체 수 정의](https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-dimensions.html) · [AWS 성능 기준](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html) · [요청 메트릭 과금](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)"
           }
         }
       ]
@@ -946,5 +877,5 @@
   "uid": "layer-system",
   "version": 1,
   "weekStart": "",
-  "description": "노드 용량·네트워크·OpenClaw 에러·S3 사용량과 요금·AWS 상태."
+  "description": "노드 용량·네트워크·OpenClaw 에러·서울 S3 사용량·AWS 상태."
 }

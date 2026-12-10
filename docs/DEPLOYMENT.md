@@ -156,13 +156,11 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
 - 형식·마운트 참고: [OpenClaw logging](https://docs.openclaw.ai/logging),
   [Kubernetes hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath).
 
-## S3 저장량·예상 요금
+## 서울 S3 저장량
 
-- `k8s/monitoring-config/yace-config.yaml`이 기존 YACE v0.63.0에 S3 customNamespace와
-  AWS/Billing static job을 추가합니다. 새 exporter·AWS 권한·유료 요청 메트릭은 만들지 않습니다.
-- 버킷 태그 없이 CloudWatch의 정확한 `BucketName, StorageType` 차원을 수집합니다. 소유 계정의
-  일반 버킷을 확인한 리전은 ap-northeast-2, ap-northeast-1, ap-south-1, us-east-1, eu-central-1입니다.
-  새 리전의 버킷을 추가하면 이 목록도 갱신합니다. directory/vector bucket은 별도 계측 대상입니다.
+- `k8s/monitoring-config/yace-config.yaml`의 YACE v0.63.0은 서울(`ap-northeast-2`)에서
+  Lambda·DynamoDB·RUM과 S3를 수집합니다. S3는 일반 버킷의 `BucketName, StorageType`
+  차원을 태그 없이 조회합니다. 계정 비용은 AWS Cost Explorer에서 확인합니다.
 - 저장량·객체 수는 AWS 일간 지표입니다. period 86400, length 259200으로 최근 3일의 최신 값을
   요청하며 원래 CloudWatch timestamp를 Prometheus sample timestamp로 붙이지 않습니다.
   오래된 일간 sample의 수집 거부를 피하기 위한 설정이며 실시간 저장량이라는 뜻은 아닙니다.
@@ -172,19 +170,17 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
   복제된 exporter 시계열은 버킷/클래스 기준 max로 중복 제거합니다. 미관측 버킷은 0으로 추정하지
   않고 관측 버킷 수를 함께 표시합니다. 현재/과거 객체 버전·메타데이터·미완료 multipart 등이
   포함될 수 있으므로 현재 객체 목록 크기와 다를 수 있습니다.
-- 요약 카드와 버킷별 표·추이·과금/성능 설명은 기존 시스템 레이어(`layer-system`)에 둡니다.
+- 요약 카드와 버킷별 표, 저장량 추이는 `region="ap-northeast-2"`로 조회합니다.
+  이 조건은 변경 전 수집한 시계열에도 적용됩니다.
   상세 패널은 하단의 접힌 `S3 상세` 행에 있으며, 별도 `s3-storage` 대시보드는 사용하지 않습니다.
-- 요금은 us-east-1의 AWS/Billing `EstimatedCharges{ServiceName=AmazonS3,Currency=USD}`이며
-  S3 계정 전체의 월 누적 예상 금액입니다. 다른 서비스/최종 청구액과 구분합니다. Free Tier API
-  전체 18개 혜택을 2026-11-26 확인했으나 S3 항목은 없었습니다. 5GB 무료 한도나 예산을
-  가정하지 않습니다. 월 예산은 사용자가 정한 뒤 사용률·잔액을 연결합니다.
 - S3는 저장 총량의 고정 한도/일괄 감속 구간이 없습니다. prefix별 최소 쓰기 3,500/s·읽기 5,500/s는
   AWS가 안내하는 처리 성능 기준이며 고정 한도가 아닙니다. 현재 AWS/S3에는 저장량·객체 수만
   있어 요청률·지연·503 성능 여유는 미측정입니다. 유료 request metrics 활성화는 별도 비용 승인
   이후 대상 버킷·prefix와 지표를 정합니다.
-- ConfigMap 배포 후 대상 YACE Deployment rollout을 실행하고
-  `/metrics`의 S3/요금 시계열과 Prometheus, Grafana 카드를 대조합니다. 복구는 변경 커밋 revert와
-  YACE rollout입니다. S3 버킷·객체·스토리지 클래스는 변경하지 않습니다.
+- ConfigMap 배포 후 대상 YACE Deployment를 재시작합니다. 새 Pod의 `/metrics`에서
+  S3 저장량·객체 수 시계열의 리전이 서울인지, `aws_billing_estimated_charges_maximum`이
+  사라졌는지 확인합니다. 다음 Prometheus 수집 후 Grafana 요약 카드와 버킷별 표를 대조합니다.
+  복구 시 변경 커밋을 revert하고 Argo CD 동기화 후 YACE Deployment를 재시작합니다.
 
 ## OpenClaw 에러 내용
 
