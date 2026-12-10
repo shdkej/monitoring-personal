@@ -199,16 +199,14 @@ async function start() {
   setInterval(refreshApi, HOUR);
   const collectGA4 = registerGA4(register, {api: analyticsApi});
   const refreshGA4 = () => collectGA4().catch(err => console.error('GA4 피드 수집 실패:', err.message));
-  const refreshFirstVisits = () => firstVisits.refresh().catch(err => console.error('PostHog 첫 방문 수집 실패:', err.message));
+  const firstVisitPoll = startPosthogPoll(() => firstVisits.refresh(), err => console.error('PostHog 첫 방문 수집 실패:', err.message));
   const pmfPoll = startPosthogPoll(() => pmf.refresh(), () => console.error('PMF cohort refresh failed'));
-  void refreshFirstVisits();
-  setInterval(refreshFirstVisits, 15 * 60 * 1000);
   const healthPoll = startPosthogPoll(async () => {
     await privateProjects.refresh();
     if (privateProjects.projects.length && !privateProjects.fresh.length) throw Error('No fresh project observations');
   }, err => console.error('PostHog 앱 품질 수집 실패:', err.message));
   app.get('/ready', (_req, res) => {
-    const ready = readyToServe([pmfPoll, healthPoll], Date.now() - startedAt);
+    const ready = readyToServe([pmfPoll, firstVisitPoll, healthPoll], Date.now() - startedAt);
     res.sendStatus(ready ? 200 : 503);
   });
   void refreshGA4();

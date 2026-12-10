@@ -264,7 +264,7 @@ OpenClaw 메시지 표는 모바일에서 열이 찌그러지지 않도록 KST �
 
 ## PMF 계측과 코호트
 
-공용 수집기를 교체할 때 Kubernetes의 `/ready`는 PMF·앱 품질 첫 조회가 끝날 때까지 최대 2분간 새 Pod로의 전환을 늦춥니다. 장기적인 PostHog 장애 중에도 다른 원천을 제공할 수 있도록 2분이 지나면 트래픽을 받습니다. 두 수집기는 실패하면 30초부터 간격을 두 배씩 늘리며 최대 15분 간격으로 재시도합니다. 성공 후에는 15분 주기로 돌아갑니다. PMF는 최근 45분 내 정상 관측이 있어야 값을 반환합니다.
+공용 수집기를 교체할 때 Kubernetes의 `/ready`는 PMF·첫 방문·앱 품질 첫 조회가 끝날 때까지 최대 2분간 새 Pod로의 전환을 늦춥니다. 장기적인 PostHog 장애 중에도 다른 원천을 제공할 수 있도록 2분이 지나면 트래픽을 받습니다. 각 수집기는 실패하면 30초부터 간격을 두 배씩 늘리며 최대 15분 간격으로 재시도합니다. 성공 후에는 15분 주기로 돌아갑니다. PMF는 최근 45분 내 정상 관측이 있어야 값을 반환합니다.
 
 - 정본: `posthog-exporter/pmf.js`, `grafana/provisioning/dashboards/layer-business.json`. 기존 UID·패널 8개를 유지하며 Overview의 비즈니스 요약도 같은 북극성을 표시한다.
 - 입력: PostHog 프로젝트 424014의 `first_session_started`, `first_session_activated`, `pmf_core_completed`. app_id는 policycock/virtue, traffic_kind=user만 허용한다. 명시적 ID를 결과에 내보내지 않고 app+distinct_id별 시간·완료 여부만 서버에서 집계한다. 50,001행이면 전체 실패로 처리하여 잘린 결과를 0이나 완전한 수치로 표시하지 않는다.

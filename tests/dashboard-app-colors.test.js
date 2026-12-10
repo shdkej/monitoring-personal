@@ -72,7 +72,7 @@ test('GA4 channel lines use app colors and retain independent channel marks', ()
     assert.notEqual(direct.lineStyle.type, search.lineStyle.type);
     assert.notEqual(direct.symbol, search.symbol);
   }
-  for (const title of chart(5, []).title) assert.equal(title.textStyle.color, colors[title.id]);
+  for (const title of chart(5, []).baseOption.title) assert.equal(title.textStyle.color, colors[title.id]);
 });
 
 test('Korea acquisition keeps observed zeros, missing samples and app filters distinct', () => {
@@ -89,4 +89,12 @@ test('Korea acquisition keeps observed zeros, missing samples and app filters di
   }
   assert.ok(koreaCards('Virtue', fields).every(card => !card));
   assert.ok(koreaCards('korea', fields.slice(1)).every(card => card.subtext.includes('집계 대기')));
+});
+
+test('narrow first-visit charts give each selected app its own row', () => {
+  const option = chart(5, []);
+  const compact = option.media.find(m => 390 <= m.query.maxWidth).option;
+  assert.deepEqual(Array.from(compact.title, t => t.id), ['policycock', 'Virtue', 'korea']);
+  assert.equal(new Set(compact.title.map(t => t.left)).size, 1);
+  assert.equal(new Set(compact.title.map(t => t.top)).size, 3);
 });
