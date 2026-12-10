@@ -1,6 +1,6 @@
 # =============================================================================
 # AlertmanagerConfig CRD
-# monitoring_personal/alertmanager/alertmanager.yml 을 K8s CRD로 변환
+# monitoring-personal/alertmanager/alertmanager.yml 을 K8s CRD로 변환
 # alertmanagerConfiguration.name 으로 Alertmanager가 이 CRD를 참조
 # =============================================================================
 apiVersion: monitoring.coreos.com/v1alpha1

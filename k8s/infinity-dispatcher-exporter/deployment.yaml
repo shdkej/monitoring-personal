@@ -30,7 +30,7 @@ spec:
             - -ec
             - |
               apk add --no-cache git
-              git clone --depth=1 --branch master https://github.com/shdkej/monitoring_personal.git /app
+              git clone --depth=1 --branch master https://github.com/shdkej/monitoring-personal.git /app
               exec python /app/dispatcher-exporter/exporter.py
           env:
             - name: DISPATCHER_SNAPSHOT_FILE

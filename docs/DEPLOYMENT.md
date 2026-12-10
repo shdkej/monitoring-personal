@@ -2,22 +2,22 @@
 
 ## 정본 관계
 
-운영 경로는 **`monitoring_personal` → Space Argo CD → Kubernetes `monitoring` 네임스페이스**입니다.
+운영 경로는 **`monitoring-personal` → Space Argo CD → Kubernetes `monitoring` 네임스페이스**입니다.
 로컬 Docker 또는 Docker Compose는 운영·검증 경로가 아닙니다.
 
-- `monitoring_personal`: exporter 소스와 `kustomization.yaml`이 만드는 `ServiceMonitor`,
+- `monitoring-personal`: exporter 소스와 `kustomization.yaml`이 만드는 `ServiceMonitor`,
   `PrometheusRule`, `AlertmanagerConfig`, Grafana datasource/dashboard ConfigMap, exporter
   `Deployment`/`Service`의 정본입니다.
 - `space/modules/k3s-apps/monitoring.tf`: `kube-prometheus-stack` Helm 기반의 Prometheus,
   Grafana, Prometheus Operator와 Grafana sidecar를 제공합니다.
-- `space/argocd/apps/monitoring-config.yaml`: `monitoring_personal`의 기본 브랜치를 Argo CD
+- `space/argocd/apps/monitoring-config.yaml`: `monitoring-personal`의 기본 브랜치를 Argo CD
   애플리케이션 `monitoring-config`으로 동기화하며 prune과 self-heal을 사용합니다.
 - Kubernetes: Prometheus Operator가 `ServiceMonitor`를 scrape하고, Grafana sidecar가
   dashboard ConfigMap을 읽어 Grafana에 reload합니다.
 
 ## 반복 가능한 변경·검증 순서
 
-1. `monitoring_personal`에서 exporter·규칙·대시보드·Kustomize 리소스를 수정합니다.
+1. `monitoring-personal`에서 exporter·규칙·대시보드·Kustomize 리소스를 수정합니다.
 2. `kubectl kustomize .`와 관련 exporter 테스트로 입력을 검증한 뒤 해당 저장소를 commit/push합니다.
 3. `kubectl -n argocd get application monitoring-config`에서 새 revision의 `Synced`와
    `Healthy`를 확인합니다.

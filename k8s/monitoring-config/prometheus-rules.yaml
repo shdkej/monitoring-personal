@@ -1,6 +1,6 @@
 # =============================================================================
 # PrometheusRule CRD
-# monitoring_personal/prometheus/rules/alerts.yml 을 K8s CRD로 변환
+# monitoring-personal/prometheus/rules/alerts.yml 을 K8s CRD로 변환
 # Prometheus Operator가 label selector로 자동 발견
 # =============================================================================
 apiVersion: monitoring.coreos.com/v1

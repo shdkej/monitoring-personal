@@ -1,4 +1,4 @@
-# monitoring_personal
+# monitoring-personal
 
 Grafana·Prometheus 기반의 개인 서비스 모니터링 구성입니다. 비즈니스·고객·제품·시스템의
 4개 레이어에 각각 8개 지표를 표시합니다. 고객·제품 레이어에서 앱을 여러 개 선택하면 해당 지표의 차트에 앱별 범례가 표시됩니다. 기본값은 전체 앱입니다.

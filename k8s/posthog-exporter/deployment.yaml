@@ -1,5 +1,5 @@
 # posthog-exporter Deployment
-# 커스텀 이미지 없이 node:20-alpine에서 런타임에 monitoring_personal을 clone → 실행
+# 커스텀 이미지 없이 node:20-alpine에서 런타임에 monitoring-personal을 clone → 실행
 # (virtue-rebirth와 동일 패턴 — 이미지 레지스트리 불필요)
 apiVersion: apps/v1
 kind: Deployment
@@ -105,7 +105,7 @@ spec:
             - |
               apk add --no-cache git
               rm -rf /app
-              git clone --depth=1 --branch master https://github.com/shdkej/monitoring_personal.git /app
+              git clone --depth=1 --branch master https://github.com/shdkej/monitoring-personal.git /app
               cd /app/posthog-exporter
               npm install --omit=dev
               node index.js
