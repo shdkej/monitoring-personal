@@ -94,6 +94,21 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "korea"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "blog"
             },
             "properties": [
@@ -263,6 +278,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "korea"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
                 }
               }
             ]
@@ -500,6 +530,21 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "korea"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "blog"
             },
             "properties": [
@@ -669,6 +714,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "korea"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
                 }
               }
             ]
@@ -856,6 +916,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^korea · (LCP|INP)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
                 }
               }
             ]

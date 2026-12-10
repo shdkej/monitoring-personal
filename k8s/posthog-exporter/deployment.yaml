@@ -79,7 +79,7 @@ spec:
           # 런타임 clone은 컨테이너 시작 때만 수행하므로 exporter 소스 변경 시 SOURCE_REVISION도 갱신한다.
           env:
             - name: SOURCE_REVISION
-              value: "korea-private-scope-2026-12-10"
+              value: "korea-layer1-2-2026-12-10"
             - name: GMAIL_GOG_ENABLED
               value: "true"
             - name: GA4_API_ENABLED

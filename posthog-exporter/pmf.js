@@ -1,6 +1,6 @@
 const {createSnapshotCache} = require('./calendar');
 const DAY = 86400, WEEK = 7 * DAY, KST = 9 * 3600;
-const APPS = {policycock: '모두의정책', virtue: 'Virtue'};
+const APPS = {policycock: '모두의정책', virtue: 'Virtue', korea: '국산 어디있어'};
 const MAX_ROWS = 50000;
 const date = t => new Date((t + KST) * 1000).toISOString().slice(0, 10);
 function monday(t) {
@@ -17,7 +17,7 @@ function queryFor(now) {
     groupArrayIf(toUnixTimestamp(timestamp), event = 'pmf_core_completed')
     FROM events
     WHERE timestamp >= toDateTime(${monday(now) - 4 * WEEK}) AND timestamp < toDateTime(${now})
-      AND properties.app_id IN ('policycock', 'virtue') AND properties.traffic_kind = 'user'
+      AND properties.app_id IN ('policycock', 'virtue', 'korea') AND properties.traffic_kind = 'user'
       AND event IN ('first_session_started', 'first_session_activated', 'pmf_core_completed')
     GROUP BY properties.app_id, distinct_id
     HAVING countIf(event = 'first_session_started') > 0
@@ -72,7 +72,8 @@ function aggregatePmf(rows, now) {
     windowStart: date(start), summary, cohorts, channels, reuse};
 }
 function selectPmf(report, service = 'all') {
-  if (service === 'policycock|virtue') service = 'all';
+  // Grafana All 값: 이전 두 앱 값과 korea 추가 후 값을 모두 받는다.
+  if (service === 'policycock|virtue' || service === 'policycock|virtue|korea') service = 'all';
   if (service !== 'all' && !Object.hasOwn(APPS, service)) throw Error('Unsupported PMF app');
   return {...report, ...Object.fromEntries(['summary', 'cohorts', 'channels', 'reuse'].map(k => [k,
     report[k].filter(r => service === 'all' || r.service === service).map(r => ({...r, observedAt: report.observedAt}))]))};

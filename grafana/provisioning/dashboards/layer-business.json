@@ -93,6 +93,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "국산 어디있어"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
+                }
+              }
+            ]
           }
         ]
       },
@@ -184,6 +199,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#B39DDB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "국산 어디있어"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0707A"
                 }
               }
             ]
@@ -329,6 +359,10 @@
                       "Virtue": {
                         "color": "#B39DDB",
                         "index": 1
+                      },
+                      "국산 어디있어": {
+                        "color": "#E0707A",
+                        "index": 2
                       }
                     }
                   }
@@ -493,6 +527,10 @@
                       "Virtue": {
                         "color": "#B39DDB",
                         "index": 1
+                      },
+                      "국산 어디있어": {
+                        "color": "#E0707A",
+                        "index": 2
                       }
                     }
                   }
@@ -717,6 +755,10 @@
                       "Virtue": {
                         "color": "#B39DDB",
                         "index": 1
+                      },
+                      "국산 어디있어": {
+                        "color": "#E0707A",
+                        "index": 2
                       }
                     }
                   }
@@ -896,6 +938,10 @@
                       "Virtue": {
                         "color": "#B39DDB",
                         "index": 1
+                      },
+                      "국산 어디있어": {
+                        "color": "#E0707A",
+                        "index": 2
                       }
                     }
                   }
@@ -1232,7 +1278,7 @@
         "name": "service",
         "label": "앱",
         "type": "custom",
-        "query": "모두의정책 : policycock,Virtue : virtue",
+        "query": "모두의정책 : policycock,Virtue : virtue,국산 어디있어 : korea",
         "current": {
           "selected": true,
           "text": "All",
@@ -1253,13 +1299,18 @@
             "selected": false,
             "text": "Virtue",
             "value": "virtue"
+          },
+          {
+            "selected": false,
+            "text": "국산 어디있어",
+            "value": "korea"
           }
         ],
         "hide": 0,
         "includeAll": true,
         "multi": false,
         "skipUrlSync": false,
-        "allValue": "policycock|virtue"
+        "allValue": "policycock|virtue|korea"
       }
     ]
   },

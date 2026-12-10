@@ -54,3 +54,9 @@ test('shared gog credentials require explicit opt-in and actual Gmail read capab
   assert.throws(() => validateGrant(shared.slice(1), 'existing-gog'));
   assert.throws(() => validateGrant(shared, 'typo'));
 });
+
+test('feedback mail tagged with the korea app name counts for korea', () => {
+  const tags = tagsFor(['korea', 'policycock']);
+  assert.equal(tags.get('국산 어디있어'), 'korea');
+  assert.equal(tags.get('korea'), 'korea');
+});

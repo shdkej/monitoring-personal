@@ -16,12 +16,12 @@ async function firstVisitMetrics(hogql, end) {
       FROM events
       WHERE timestamp >= toDateTime(${start}) AND timestamp < toDateTime(${end})
         AND event IN ('first_session_started', 'first_session_activated')
-        AND properties.app_id IN ('policycock', 'virtue') AND properties.traffic_kind = 'user'
+        AND properties.app_id IN ('policycock', 'virtue', 'korea') AND properties.traffic_kind = 'user'
       GROUP BY app, distinct_id HAVING countIf(event = 'first_session_started') > 0
     ) GROUP BY app`;
   const rows = await hogql(PROJECT, query);
   if (!Array.isArray(rows)) throw new Error('Missing first visit report');
-  const scopes = {policycock: 'policycock', virtue: 'Virtue'};
+  const scopes = {policycock: 'policycock', virtue: 'Virtue', korea: 'korea'};
   const metrics = new Map();
   for (const row of rows) {
     if (!Array.isArray(row) || row.length !== 7) throw new Error('Invalid first visit row');

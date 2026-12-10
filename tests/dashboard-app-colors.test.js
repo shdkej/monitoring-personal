@@ -8,10 +8,10 @@ const business = require('../grafana/provisioning/dashboards/layer-business.json
 
 const colors = {
   policycock: '#5794F2', Virtue: '#B39DDB', blog: '#73BF69', afzma: '#FF9830',
-  Infinity: '#56C8C8', 'miniapp-image-tools': '#F2CC0C',
+  Infinity: '#56C8C8', 'miniapp-image-tools': '#F2CC0C', korea: '#E0707A',
 };
 const scoped = {...colors, 'shdkej.com': colors.blog, '앱 미지정': '#9CA3AF'};
-const pmf = {'모두의정책': colors.policycock, Virtue: colors.Virtue};
+const pmf = {'모두의정책': colors.policycock, Virtue: colors.Virtue, '국산 어디있어': colors.korea};
 
 function panel(board, id) {
   return board.panels.find(item => item.id === id);

@@ -114,3 +114,13 @@ test('reuse counts mature linked activations only and uses the following seven f
   assert.equal(r.reusePending, 1);
   assert.equal(r.unlinked, 1);
 });
+
+test('korea PMF cohorts are accepted and the widened Grafana All value maps to all', () => {
+  const {aggregatePmf, selectPmf, queryFor} = require('./pmf');
+  const now = 1800000000;
+  assert.match(queryFor(now), /'policycock', 'virtue', 'korea'/);
+  const report = aggregatePmf([['korea', now - 3600, now - 1800, 0, 1, []]], now);
+  assert.equal(report.summary.find(r => r.service === 'korea').entrants, 1);
+  assert.equal(selectPmf(report, 'policycock|virtue|korea').summary.length, 3);
+  assert.equal(selectPmf(report, 'korea').summary.length, 1);
+});

@@ -21,3 +21,11 @@ test('drop-offs cannot exceed unactivated visits from the same channel', async (
   await assert.rejects(firstVisitMetrics(async () => [['policycock', 3, 1, 2, 1, 2, 0]], 1800000000));
   await assert.rejects(firstVisitMetrics(async () => [['policycock', 3, 1, 2, 1, 0, 2]], 1800000000));
 });
+
+test('korea first visits are reported under the private korea scope', async () => {
+  const data = await firstVisitMetrics(async (project, query) => {
+    assert.match(query, /'policycock', 'virtue', 'korea'/);
+    return [['korea', 2, 1, 0, 0, 0, 1]];
+  }, 1800000000);
+  assert.equal(data.get('korea').firstVisitActivationPercent, 50);
+});

@@ -102,6 +102,8 @@ function tagsFor(scopes) {
     add(short, scope);
     if (app.startsWith('host:')) add(short.split('.')[0], scope);
     if (scope === 'policycock') add('모두의정책', scope);
+    // app-feedback 메일 제목은 [국산 어디있어] 새 피드백: … 형식이다.
+    if (scope === 'korea') add('국산 어디있어', scope);
   }
   for (const [key, scope] of canonical) candidates.set(key, scope);
   return new Map([...candidates].filter(([, scope]) => scope !== null));
