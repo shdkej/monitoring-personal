@@ -59,8 +59,7 @@ test('cutover survives restart and expired direct samples never revive browser v
   const fallbackIG = async () => JSON.stringify({schemaVersion: 1, source: 'instagram', rows: [
     {scope: 'minimal_collector', status: 'ok', observedAt: new Date(now).toISOString(), values: {views: 3}},
   ]});
-  const refresh = registerGA4(r, {clock: () => now, readEngagement: never, readInstagram: fallbackIG, api});
-  await refresh(never);
+  registerGA4(r, {clock: () => now, readEngagement: never, readInstagram: fallbackIG, api});
   const values = async name => (await r.getSingleMetric(name).get()).values;
   assert.deepEqual(await values('ga4_app_rolling7d_count'), []);
   // The unsegmented count and independently estimated breakdowns can differ.

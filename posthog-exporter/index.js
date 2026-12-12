@@ -197,8 +197,7 @@ async function start() {
   const refreshApi = () => analyticsApi.refresh().catch(() => console.error('Analytics API refresh failed'));
   void refreshApi();
   setInterval(refreshApi, HOUR);
-  const collectGA4 = registerGA4(register, {api: analyticsApi});
-  const refreshGA4 = () => collectGA4().catch(err => console.error('GA4 피드 수집 실패:', err.message));
+  registerGA4(register, {api: analyticsApi});
   const firstVisitPoll = startPosthogPoll(() => firstVisits.refresh(), err => console.error('PostHog 첫 방문 수집 실패:', err.message));
   const pmfPoll = startPosthogPoll(() => pmf.refresh(), () => console.error('PMF cohort refresh failed'));
   const healthPoll = startPosthogPoll(async () => {
@@ -209,8 +208,6 @@ async function start() {
     const ready = readyToServe([pmfPoll, firstVisitPoll, healthPoll], Date.now() - startedAt);
     res.sendStatus(ready ? 200 : 503);
   });
-  void refreshGA4();
-  setInterval(refreshGA4, 15 * 60 * 1000);
   void refreshCalendar();
   setInterval(refreshCalendar, Math.min(FETCH_INTERVAL, 5 * 60 * 1000));
   app.listen(PORT, () => {
