@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: infinity-dispatcher-exporter
+  name: openclaw-log-exporter
   labels:
-    app: infinity-dispatcher-exporter
+    app: openclaw-log-exporter
 spec:
   selector:
-    app: infinity-dispatcher-exporter
+    app: openclaw-log-exporter
   ports:
     - name: metrics
       port: 9102

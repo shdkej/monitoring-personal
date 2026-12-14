@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: infinity-dispatcher-exporter
+  name: openclaw-log-exporter
   labels:
-    app: infinity-dispatcher-exporter
+    app: openclaw-log-exporter
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: infinity-dispatcher-exporter
+      app: openclaw-log-exporter
   template:
     metadata:
       labels:
-        app: infinity-dispatcher-exporter
+        app: openclaw-log-exporter
     spec:
       automountServiceAccountToken: false
       nodeSelector:
@@ -31,18 +31,13 @@ spec:
             - |
               apk add --no-cache git
               git clone --depth=1 --branch master https://github.com/shdkej/monitoring-personal.git /app
-              exec python /app/dispatcher-exporter/exporter.py
+              exec python /app/openclaw-log-exporter/exporter.py
           env:
-            - name: DISPATCHER_SNAPSHOT_FILE
-              value: /data/snapshot/snapshot.json
             - name: OPENCLAW_LOG_DIR
               value: /data/openclaw-logs
             - name: SOURCE_REVISION
-              value: openclaw-error-details-20261126-v2
+              value: openclaw-log-exporter-20261214
           volumeMounts:
-            - name: dispatcher-snapshot
-              mountPath: /data/snapshot
-              readOnly: true
             - name: openclaw-logs
               mountPath: /data/openclaw-logs
               readOnly: true
@@ -72,7 +67,3 @@ spec:
           hostPath:
             path: /home/ubuntu/.openclaw/logs
             type: Directory
-        - name: dispatcher-snapshot
-          configMap:
-            name: infinity-dispatcher-snapshot
-            optional: true

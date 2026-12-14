@@ -296,7 +296,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(openclaw_log_errors_24h and on(job, instance) (openclaw_log_read_error == 0) and on(job, instance) (up{job=\"infinity-dispatcher-exporter\"} == 1))",
+          "expr": "max(openclaw_log_errors_24h and on(job, instance) (openclaw_log_read_error == 0) and on(job, instance) (up{job=\"openclaw-log-exporter\"} == 1))",
           "range": false,
           "instant": true
         }
@@ -352,7 +352,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "url": "http://infinity-dispatcher-exporter.monitoring.svc:9102/openclaw/errors",
+          "url": "http://openclaw-log-exporter.monitoring.svc:9102/openclaw/errors",
           "url_options": {
             "method": "GET"
           },

@@ -19,9 +19,9 @@ resources:
   - k8s/posthog-exporter/deployment.yaml
   - k8s/posthog-exporter/service.yaml
   - k8s/posthog-exporter/servicemonitor.yaml
-  - k8s/infinity-dispatcher-exporter/deployment.yaml
-  - k8s/infinity-dispatcher-exporter/service.yaml
-  - k8s/infinity-dispatcher-exporter/servicemonitor.yaml
+  - k8s/openclaw-log-exporter/deployment.yaml
+  - k8s/openclaw-log-exporter/service.yaml
+  - k8s/openclaw-log-exporter/servicemonitor.yaml
 
 # Dashboard JSON → ConfigMap 자동 변환
 # Grafana sidecar가 label grafana_dashboard=1 을 감지하여 자동 로드

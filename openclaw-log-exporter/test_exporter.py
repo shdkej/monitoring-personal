@@ -9,26 +9,16 @@ M = Path(__file__).with_name("exporter.py")
 
 
 class ExporterTest(unittest.TestCase):
-    def module(self, snapshot):
+    def module(self):
         spec = importlib.util.spec_from_file_location("exporter_test", M)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        module.SNAPSHOT = snapshot
         return module
 
-    def test_renders_sanitized_snapshot(self):
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "snapshot.json"
-            path.write_text(json.dumps({"last_run_timestamp_seconds": 1, "run_ok": 1, "active": 2, "waiting": 1}))
-            output = self.module(path).render()
-            self.assertIn("snapshot_read_error 0", output)
-            self.assertIn('intents{state="active"} 2', output)
-            self.assertNotIn("intent_id", output)
-
-    def test_missing_snapshot_is_explicit_error(self):
-        output = self.module(Path("/nonexistent/snapshot.json")).render()
-        self.assertIn("snapshot_read_error 1", output)
-        self.assertIn("last_run_timestamp_seconds 0", output)
+    def test_does_not_emit_retired_infinity_metrics(self):
+        module = self.module()
+        module.OPENCLAW_LOG_DIR = Path("/nonexistent/openclaw")
+        self.assertNotIn("infinity_", module.render())
 
     def log_output(self, files):
         with tempfile.TemporaryDirectory() as temp:
@@ -41,7 +31,7 @@ class ExporterTest(unittest.TestCase):
                                 "message": "private message error"}) + "\n"
                     for hours, level in records)
                 (directory / f"openclaw-{now:%Y-%m-%d}.log{suffix}").write_text(content)
-            module = self.module(directory / "snapshot.json")
+            module = self.module()
             module.OPENCLAW_LOG_DIR = directory
             return module.render()
 
@@ -81,7 +71,7 @@ class ExporterTest(unittest.TestCase):
                             "_meta": {"logLevelName": "ERROR"}, "message": "old"})
             (directory / f"openclaw-{now:%Y-%m-%d}.log").write_text(
                 "".join(json.dumps(r) + "\n" for r in reversed(records)))
-            module = self.module(directory / "snapshot.json")
+            module = self.module()
             module.OPENCLAW_LOG_DIR = directory
             self.assertTrue(hasattr(module, "openclaw_details"), "error detail endpoint is missing")
             result = module.openclaw_details()
@@ -94,7 +84,7 @@ class ExporterTest(unittest.TestCase):
             self.assertIn("[REDACTED]", encoded)
 
     def test_detail_read_failure_is_not_empty_success(self):
-        module = self.module(Path("/nonexistent/snapshot.json"))
+        module = self.module()
         module.OPENCLAW_LOG_DIR = Path("/nonexistent/openclaw")
         self.assertTrue(hasattr(module, "openclaw_details"), "error detail endpoint is missing")
         with self.assertRaises(OSError):

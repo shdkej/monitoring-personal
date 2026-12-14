@@ -34,7 +34,7 @@
 - emptyDir는 Pod 삭제·교체 시 없어집니다. 같은 Pod 안의 컨테이너 재시작과는 구분합니다.
   장기 보관을 변경할 때는 용량·백업·기존 기록 이전을 검토하고, 현재 데이터 보존 전에
   Prometheus Pod를 재생성하지 않습니다. 이 점검에서는 운영 설정을 변경하지 않았습니다.
-- 실제 scrape 간격은 node-exporter 30초, dispatcher 1분, PostHog/analytics 5분, YACE 15분입니다.
+- 실제 scrape 간격은 node-exporter 30초, OpenClaw 로그 exporter 1분, PostHog/analytics 5분, YACE 15분입니다.
   원천 갱신은 별개입니다: PostHog 15분, GA4/Instagram API·Gmail 1시간, S3 저장량은 AWS 일간
   지표입니다. scrape 성공과 원천 관측 시각·오류를 함께 확인합니다.
 - 최근 7일 합계 gauge를 시간에 따라 저장한 곡선은 달력 일간·주간·월간 집계가 아닙니다.
@@ -132,7 +132,8 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
 - 시스템 레이어 5번 패널은 네트워크 지연 대신 `openclaw_log_errors_24h`를 표시합니다.
   조회 시점 직전 24시간의 `ERROR`·`FATAL` JSONL 레코드 수이며 WARN, 메시지의 error 문자열,
   크론 실패 횟수와는 다릅니다. 정수 건수이며 SLO를 정하지 않아 색상은 중립으로 유지합니다.
-- 기존 `infinity-dispatcher-exporter`의 `dispatcher-exporter/exporter.py`가 집계합니다.
+- `openclaw-log-exporter`의 `openclaw-log-exporter/exporter.py`가 집계합니다. 2026-12-14 Infinity 폐기와 함께
+  `infinity-dispatcher-exporter`에서 이름을 바꾸고 `infinity_dispatcher_*` 지표와 snapshot ConfigMap 마운트를 제거했습니다.
   Deployment는 OpenClaw 호스트 `oracle-arm-2`에 배치하고 `/home/ubuntu/.openclaw/logs`를
   `/data/openclaw-logs`로 읽기 전용 마운트합니다. API 서비스 계정 토큰은 마운트하지 않습니다.
   OpenClaw 설정·크론·재시작은 필요하지 않습니다. 별도 Loki나 로그 전송기를 설치하지 않습니다.
@@ -149,7 +150,7 @@ Instagram의 `@every.policy` 조회수·조회한 사람 수는 SAM-PC의 기존
 - `/metrics`에서 로그를 집계하므로 100m CPU 제한의 운영 Pod에서 응답이 약 1.2초 걸렸습니다.
   readiness/liveness timeout은 5초이며 Prometheus 수집 제한은 10초입니다. 로그량 증가로
   수집이 실패하면 실제 소요 시간부터 확인합니다.
-- 검증: `python3 -m unittest discover -s dispatcher-exporter -v`, `kubectl kustomize .`,
+- 검증: `python3 -m unittest discover -s openclaw-log-exporter -v`, `kubectl kustomize .`,
   Deployment server dry-run → commit/push → Argo CD 새 revision → exporter rollout →
   `openclaw_log_read_error == 0` 및 `openclaw_log_errors_24h` → Grafana 실제 패널을 확인합니다.
   exporter 수정 시 Deployment `SOURCE_REVISION`도 갱신합니다. 복구는 이 변경 커밋을 revert하여

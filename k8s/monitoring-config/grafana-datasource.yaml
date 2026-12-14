@@ -53,5 +53,5 @@ data:
         jsonData:
           auth_method: none
           allowedHosts:
-            - http://infinity-dispatcher-exporter.monitoring.svc:9102
+            - http://openclaw-log-exporter.monitoring.svc:9102
           timeoutInSeconds: 15
