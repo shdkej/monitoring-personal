@@ -89,7 +89,7 @@ function registerGA4(registry, {
       const legacy = report?.schemaVersion === 1 && report.source === 'instagram' && Array.isArray(report.rows) ? report.rows : [];
       const now = clock();
       const accounts = apiRows(legacy.filter(row => row?.scope), api?.instagram, now);
-      for (const account of ['minimal_collector', 'every.policy']) {
+      for (const account of ['minimal_collector']) {
         const valid = accounts.filter(row => row?.scope === account);
         if (valid.length !== 1 || valid[0].status !== 'ok') continue;
         const {observedAt, values} = valid[0];

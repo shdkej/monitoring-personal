@@ -40,7 +40,7 @@ test('Instagram handling preserves observed zero, separates app/handle and drops
   const apps = {schemaVersion: 1, rows:[{scope: 'policycock', observedAt: at, instagramAcquisition: {sessions: 0, newUsers: 1}}]};
   const accounts = {schemaVersion: 1, source: 'instagram', rows: [
     {scope: 'minimal_collector', status: 'ok', observedAt: at, values: {views: 0, viewers: 3}},
-    {scope: 'every.policy', status: 'unavailable', observedAt: at, values: {views: 12}},
+    {scope: 'every.policy', status: 'ok', observedAt: at, values: {views: 12}},
     {scope: 'anyone', status: 'ok', observedAt: at, values: {views: 12}},
   ]};
   registerGA4(registry, {clock: () => now, readEngagement: () => JSON.stringify(apps), readInstagram: () => JSON.stringify(accounts)});
@@ -55,7 +55,7 @@ test('Instagram handling preserves observed zero, separates app/handle and drops
   assert.deepEqual(await samples('ga4_app_instagram_acquisition'), []);
 });
 
-test('browser-only Instagram account stays available alongside the API-owned account', async () => {
+test('browser fallback ignores the retired account and keeps the API-owned account', async () => {
   const now = Date.now(), observedAt = new Date(now).toISOString();
   const row = (scope, values) => ({scope, observedAt, observed: now, status: 'ok', values});
   const registry = new Registry();
@@ -66,5 +66,5 @@ test('browser-only Instagram account stays available alongside the API-owned acc
     ]})});
   const result = await registry.getSingleMetric('instagram_account_discovery').get();
   assert.deepEqual(result.values.map(r => [r.labels.account, r.labels.metric, r.value]),
-    [['minimal_collector', 'reach', 3], ['every.policy', 'views', 8], ['every.policy', 'viewers', 5]]);
+    [['minimal_collector', 'reach', 3]]);
 });

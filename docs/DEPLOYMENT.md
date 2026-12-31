@@ -89,7 +89,7 @@
 
 고객 레이어의 첫 방문 지표는 policycock·Virtue·korea 웹의 동의 기반 이벤트를 15분마다 조회합니다. 시각 기준 지난 7일의 `first_session_started`를 브라우저의 첫 세션 ID별로 묶고, 같은 ID의 `first_session_activated`와 공유 유입 표시를 집계합니다. 브라우저 저장소가 지워지면 새 방문으로 관측될 수 있습니다. 시작 이벤트가 없으면 완료율은 비어 있으며 공유 유입 수는 0입니다.
 
-Instagram의 `@every.policy` 조회수·조회한 사람 수는 2026-12-24부터 수집하지 않습니다(SAM-PC 일일 작업 삭제). 비공개 ConfigMap에 남은 마지막 관측은 30시간이 지나면 숨기며 API가 담당하는 `@minimal_collector`는 기존 시간별 API 값을 사용합니다.
+Instagram의 `@every.policy` 지표는 2026-12-24부터 수집하지 않으며(SAM-PC 일일 작업 삭제), exporter도 2026-12-31부터 이 계정을 읽지 않고 `@minimal_collector`만 발행합니다. 비공개 ConfigMap에 남은 과거 관측 행은 기록으로 둡니다. `@minimal_collector`는 기존 시간별 API 값을 사용하며, 앱별 `인스타그램 유입 세션·신규 사용자`는 GA4 웹 유입 지표라 계속 표시합니다.
 
 ## Office 제품 지표의 원천 시각
 
