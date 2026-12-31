@@ -146,3 +146,8 @@ test('failed first fetch never returns a successful empty chart', async () => {
   assert.equal(collector.current, null);
   assert.equal(collector.lastSuccessAt, 0);
 });
+
+test('the solo business topic keeps its dashboard name and also searches 1인기업', () => {
+  const group = require('./market-trends-keywords.json').find(({groupName}) => groupName === '1인사업가');
+  assert.deepEqual(group.keywords, ['1인사업가', '1인 사업가', '1인기업']);
+});
